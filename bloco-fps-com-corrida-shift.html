@@ -61,7 +61,7 @@ function fps(box){
     aimMark.style.cssText='position:absolute;left:50%;top:50%;z-index:1000;display:block;color:#fff;transform:translate(-50%,-50%);pointer-events:none;font:900 30px/1 system-ui;text-shadow:0 0 3px #000,0 0 7px #000';
     $('fgame').appendChild(aimMark);
     const fullBtn=document.createElement('button');fullBtn.type='button';fullBtn.textContent='⛶ Tela cheia';
-    fullBtn.style.cssText='position:absolute;right:12px;top:12px;z-index:50;padding:10px 14px;border:2px solid #54aaff;border-radius:9px;background:#102b4d;color:#fff;font:700 15px system-ui;cursor:pointer;pointer-events:auto;box-shadow:0 2px 10px #000';
+    fullBtn.style.cssText='position:absolute;right:12px;top:12px;z-index:1300;padding:10px 14px;border:2px solid #54aaff;border-radius:9px;background:#102b4d;color:#fff;font:700 15px system-ui;cursor:pointer;pointer-events:auto;box-shadow:0 2px 10px #000';
     $('fgame').appendChild(fullBtn);
     fullBtn.addEventListener('click',async e=>{e.stopPropagation();try{if(!document.fullscreenElement)await $('fgame').requestFullscreen();else await document.exitFullscreen()}catch(err){fullBtn.textContent='Tela cheia indisponível'}});
     document.addEventListener('fullscreenchange',()=>{fullBtn.textContent=document.fullscreenElement?'⤢ Sair da tela cheia':'⛶ Tela cheia'});
