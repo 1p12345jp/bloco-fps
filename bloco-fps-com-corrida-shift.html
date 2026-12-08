@@ -147,8 +147,9 @@ function fps(box){
           const dx=Math.abs(Math.cos(angle))*len/2+.4,dz=Math.abs(Math.sin(angle))*len/2+.4;
           boxes.push({x,z,w:dx*2,d:dz*2});
         };
-        // Três árvores grandes e grossas, espalhadas para servirem de cobertura.
+        // Nove árvores no total: três grandes e seis de tamanho normal.
         [[-14,-5,1.35],[13,-9,1.4],[0,15,1.45]].forEach(p=>addTree(...p));
+        [[-23,-18,.85],[-3,-21,.85],[23,-18,.85],[-23,10,.85],[23,10,.85],[9,21,.85]].forEach(p=>addTree(...p));
         addLog(-14,-7,5,.35);addLog(3,-8,4,-.5);addLog(15,12,5,.2);addLog(-8,21,4,-.25);
       }
     };
