@@ -408,18 +408,25 @@ function fps(box){
       cube(.8,.8,.4,[tor,tor,tor,tor,shirt,tor],0,1.2,0);
       const head=cube(.5,.5,.5,[skin,skin,skin,skin,face,skin],0,1.85,0);head.userData.head=true;
       const limb=(w,h,d,m,px,py)=>{const q=new T.Group();q.position.set(px,py,0);g.add(q);cube(w,h,d,m,0,-h/2,0,q);return q};
-      const arms=[limb(.4,.8,.4,skin,-.6,1.6),limb(.4,.8,.4,skin,.6,1.6)];
+      const arms=[limb(.34,.78,.34,skin,-.48,1.58),limb(.34,.78,.34,skin,.48,1.58)];
+      // Braços inclinados para a frente e para dentro, apoiando o rifle com as duas mãos.
+      arms[0].rotation.set(-1.08,0,.48);
+      arms[1].rotation.set(-1.08,0,-.48);
       const legs=[limb(.4,.8,.4,leg,-.2,.8),limb(.4,.8,.4,leg,.2,.8)];
-      // Rifle destacado, preso à frente do tronco e visível de longe.
       const botGunMat=new T.MeshStandardMaterial({color:0x151b25,metalness:.55,roughness:.4});
       const botMetal=new T.MeshStandardMaterial({color:0x9aa8bb,metalness:.7,roughness:.3});
       const botAccent=new T.MeshStandardMaterial({color:0x168bff,emissive:0x06305c,roughness:.35});
       const botGun=(w,h,d,m,px,py,pz)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(px,py,pz);q.castShadow=true;q.receiveShadow=true;g.add(q);return q};
-      botGun(.22,.18,.58,botGunMat,.34,1.42,.43);
-      botGun(.09,.09,.55,botMetal,.34,1.45,.91);
-      botGun(.15,.28,.18,botGunMat,.34,1.20,.34);
-      botGun(.25,.08,.20,botAccent,.34,1.32,.30);
-      botGun(.12,.10,.16,botAccent,.34,1.55,.48);
+      // Rifle centralizado à frente do peito, com coronha, cano, empunhadura e carregador.
+      botGun(.24,.18,.58,botGunMat,0,1.34,.48);
+      botGun(.085,.085,.68,botMetal,0,1.36,1.05);
+      botGun(.18,.16,.24,botGunMat,0,1.34,.12);
+      botGun(.13,.25,.15,botGunMat,.02,1.12,.48);
+      botGun(.15,.24,.18,botGunMat,0,1.13,.68);
+      botGun(.28,.07,.18,botAccent,0,1.25,.45);
+      botGun(.11,.09,.12,botAccent,0,1.47,.52);
+      cube(.19,.16,.19,skin,-.22,1.31,.64);
+      cube(.19,.16,.19,skin,.22,1.31,.82);
       g.position.set(x,0,z);sc.add(g);
       bots.push({m:g,ms:[skin,tor,leg,shirt,face],arms,legs,ph:Math.random()*6,x,z,hp:Math.min(5+wave,12),cd:60+Math.random()*60,s:Math.random()<.5?1:-1,fl:0});
     };
@@ -504,7 +511,7 @@ function fps(box){
           if(!botBlocked(b.x+mx,b.z))b.x+=mx;else b.s=-b.s;
           if(!botBlocked(b.x,b.z+mz))b.z+=mz;else b.s=-b.s;
           b.m.position.set(b.x,0,b.z);b.m.rotation.y=Math.atan2(dx,dz);
-          b.ph+=.25;const sw=Math.sin(b.ph)*.7;b.legs[0].rotation.x=sw;b.legs[1].rotation.x=-sw;b.arms[0].rotation.x=-sw;b.arms[1].rotation.x=sw;
+          b.ph+=.25;const sw=Math.sin(b.ph)*.7;b.legs[0].rotation.x=sw;b.legs[1].rotation.x=-sw;b.arms[0].rotation.x=-1.08+sw*.06;b.arms[1].rotation.x=-1.08-sw*.06;
           if(b.fl>0)b.fl--;b.ms.forEach(q=>q.emissive.setHex(b.fl>0?0x888888:0));
           b.cd--;
           if(b.cd<=0&&grace<=0){
