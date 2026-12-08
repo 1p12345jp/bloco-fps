@@ -36,7 +36,7 @@ function fps(box){
   +'<div id=fsl style=position:absolute;left:0;right:0;bottom:8px;color:#fff;font-size:12px;text-align:center;pointer-events:none></div>'
   +'<div id=fmsg style=position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.5);pointer-events:none;text-align:center;font-size:20px;padding:12px>Carregando...</div>'
   +'<div id=fwrap></div></div>'
-  +'<p>WASD move · Shift corre · mouse mira · clique atira · espaço pula · R recarrega · 1-7 ou roda do mouse troca de arma · botão direito: mira da sniper · Esc solta o mouse · setas também giram a câmera</p>';
+  +'<p>WASD move · Shift corre · Ctrl abaixa · Shift + Ctrl desliza · mouse mira · clique atira · espaço pula · R recarrega · 1-7 ou roda do mouse troca de arma · botão direito: mira da sniper · Esc solta o mouse · setas também giram a câmera</p>';
   let run=true,cleanup=()=>{};
   const start=()=>{
     if(!run)return;
@@ -131,7 +131,7 @@ function fps(box){
     };
     const flash=new T.Mesh(new T.BoxGeometry(.12,.12,.12),new T.MeshBasicMaterial({color:0xffe08a}));
 
-    let me,bots=[],gr=[],trs=[],fxs=[],kills=0,over=false,yaw=0,pitch=0,cd=0,down=false,clk=0,active=false,nolock=false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null;
+    false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0;
     const keys={},ray=new T.Raycaster();
 
     const upd=()=>{active=document.pointerLockElement===dom;if(active)ever=true;msg.style.display=(over||!active)?'flex':'none';msg.textContent=over?'Você caiu! Onda '+wave+' · Abates: '+kills+' · aperte Enter':'Clique na tela para capturar o mouse. Se não funcionar, use as setas para virar.'};
