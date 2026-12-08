@@ -38,7 +38,6 @@ function fps(box){
   +'<div id=fam style=position:absolute;right:12px;bottom:34px;color:#fff;font-weight:700;font-size:20px;pointer-events:none;background:rgba(0,0,0,.35);padding:4px></div>'
   +'<div id=fsl style=position:absolute;left:0;right:0;bottom:8px;color:#fff;font-size:12px;text-align:center;pointer-events:none></div>'
   +'<div id=fmsg style=position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.5);pointer-events:none;text-align:center;font-size:20px;padding:12px>Carregando...</div>'
-  +'<button id=ffull style=position:absolute;right:10px;top:10px;z-index:5;padding:9px 12px;border:1px solid #54aaff;border-radius:8px;background:#102b4d;color:white;font-weight:700;cursor:pointer>⛶ Tela cheia</button>'
   +'<div id=fwrap></div></div>'
   +'<p>WASD move · Shift corre · Ctrl abaixa · Shift + Ctrl desliza · mouse mira · clique atira · espaço pula · R recarrega · 1-5 ou roda do mouse troca de arma · botão direito: mira da sniper · Esc solta o mouse · setas também giram a câmera</p>';
   let run=true,cleanup=()=>{};
@@ -52,6 +51,11 @@ function fps(box){
     ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;
     const dom=ren.domElement;dom.style.cssText='max-width:100%;height:auto;border-radius:10px;display:block';
     $('fwrap').appendChild(dom);
+    const fullBtn=document.createElement('button');fullBtn.type='button';fullBtn.textContent='⛶ Tela cheia';
+    fullBtn.style.cssText='position:absolute;right:12px;top:12px;z-index:50;padding:10px 14px;border:2px solid #54aaff;border-radius:9px;background:#102b4d;color:#fff;font:700 15px system-ui;cursor:pointer;pointer-events:auto;box-shadow:0 2px 10px #000';
+    $('fgame').appendChild(fullBtn);
+    fullBtn.addEventListener('click',async e=>{e.stopPropagation();try{if(!document.fullscreenElement)await $('fgame').requestFullscreen();else await document.exitFullscreen()}catch(err){fullBtn.textContent='Tela cheia indisponível'}});
+    document.addEventListener('fullscreenchange',()=>{fullBtn.textContent=document.fullscreenElement?'⤢ Sair da tela cheia':'⛶ Tela cheia'});
     const sco=document.createElement('div');
     sco.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 150px,#000 152px)';
     sco.innerHTML='<div style="position:absolute;left:0;right:0;top:50%;height:1px;background:#000"></div><div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:#000"></div>';
@@ -403,13 +407,16 @@ function fps(box){
       const limb=(w,h,d,m,px,py)=>{const q=new T.Group();q.position.set(px,py,0);g.add(q);cube(w,h,d,m,0,-h/2,0,q);return q};
       const arms=[limb(.4,.8,.4,skin,-.6,1.6),limb(.4,.8,.4,skin,.6,1.6)];
       const legs=[limb(.4,.8,.4,leg,-.2,.8),limb(.4,.8,.4,leg,.2,.8)];
-      // Rifle visível preso ao corpo dos bots; o disparo usa a lógica de tiro existente.
-      const botGunMat=mat(0x202631),botMetal=mat(0x596579),botGrip=mat(0x111722);
+      // Rifle destacado, preso à frente do tronco e visível de longe.
+      const botGunMat=new T.MeshStandardMaterial({color:0x151b25,metalness:.55,roughness:.4});
+      const botMetal=new T.MeshStandardMaterial({color:0x9aa8bb,metalness:.7,roughness:.3});
+      const botAccent=new T.MeshStandardMaterial({color:0x168bff,emissive:0x06305c,roughness:.35});
       const botGun=(w,h,d,m,px,py,pz)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(px,py,pz);q.castShadow=true;q.receiveShadow=true;g.add(q);return q};
-      botGun(.18,.16,.62,botGunMat,.36,1.34,.35);
-      botGun(.075,.075,.42,botMetal,.36,1.37,.83);
-      botGun(.13,.25,.16,botGrip,.36,1.14,.27);
-      botGun(.22,.07,.18,botMetal,.36,1.23,.18);
+      botGun(.22,.18,.58,botGunMat,.34,1.42,.43);
+      botGun(.09,.09,.55,botMetal,.34,1.45,.91);
+      botGun(.15,.28,.18,botGunMat,.34,1.20,.34);
+      botGun(.25,.08,.20,botAccent,.34,1.32,.30);
+      botGun(.12,.10,.16,botAccent,.34,1.55,.48);
       g.position.set(x,0,z);sc.add(g);
       bots.push({m:g,ms:[skin,tor,leg,shirt,face],arms,legs,ph:Math.random()*6,x,z,hp:Math.min(5+wave,12),cd:60+Math.random()*60,s:Math.random()<.5?1:-1,fl:0});
     };
@@ -449,8 +456,6 @@ function fps(box){
     const md=e=>{if(active){if(e.button===2)aim=true;else{down=true;clk=8}}};
     const mu=e=>{if(e.button===2)aim=false;else down=false};
     dom.oncontextmenu=e=>e.preventDefault();
-    $('ffull').onclick=()=>{const target=$('fgame');if(!document.fullscreenElement){if(target.requestFullscreen)target.requestFullscreen().catch(()=>toast('Tela cheia não disponível neste navegador'))}else if(document.exitFullscreen)document.exitFullscreen()};
-    document.addEventListener('fullscreenchange',()=>{$('ffull').textContent=document.fullscreenElement?'⤢ Sair da tela cheia':'⛶ Tela cheia'});
     const wh=e=>{if(active&&!over)setWeapon((wi+(e.deltaY>0?1:4))%5)};
     const noLock=()=>{nolock=false;upd();toast('O navegador não capturou o mouse. Clique novamente na tela ou use as setas para virar.')};
     dom.onclick=()=>{if(active)return;try{if(!dom.requestPointerLock){noLock();return}const p=dom.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(e){noLock()}};
