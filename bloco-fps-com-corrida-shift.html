@@ -38,7 +38,7 @@ function fps(box){
   +'<div id=ftoast style=position:absolute;left:0;right:0;top:14%;color:#fff;font-weight:900;font-size:26px;text-align:center;pointer-events:none></div>'
   +'<div id=fam style=position:absolute;right:12px;bottom:34px;color:#fff;font-weight:700;font-size:20px;pointer-events:none;background:rgba(0,0,0,.35);padding:4px></div>'
   +'<div id=fsl style=position:absolute;left:0;right:0;bottom:8px;color:#fff;font-size:12px;text-align:center;pointer-events:none></div>'
-  +'<div id=fmsg style=position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.5);pointer-events:none;text-align:center;font-size:20px;padding:12px>Carregando...</div>'
+  +'<div id=fmsg style="position:absolute;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.5);pointer-events:auto;text-align:center;font-size:20px;padding:12px;cursor:pointer">Carregando...</div>'
   +'<div id=fwrap></div></div>'
   +'<p>WASD move · Shift corre · Ctrl abaixa · Shift + Ctrl desliza · mouse mira · clique atira · espaço pula · R recarrega · 1-5 ou roda do mouse troca de arma · botão direito: mira da sniper · Esc solta o mouse · setas também giram a câmera</p>';
   let run=true,cleanup=()=>{};
@@ -52,6 +52,10 @@ function fps(box){
     ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;
     const dom=ren.domElement;dom.style.cssText='max-width:100%;height:auto;border-radius:10px;display:block';
     $('fwrap').appendChild(dom);
+    // Coloca a mira depois do canvas para garantir que fique sempre visível.
+    const aimMark=$('faim');
+    aimMark.style.cssText='position:absolute;left:50%;top:50%;z-index:1000;display:block;color:#fff;transform:translate(-50%,-50%);pointer-events:none;font:900 30px/1 system-ui;text-shadow:0 0 3px #000,0 0 7px #000';
+    $('fgame').appendChild(aimMark);
     const fullBtn=document.createElement('button');fullBtn.type='button';fullBtn.textContent='⛶ Tela cheia';
     fullBtn.style.cssText='position:absolute;right:12px;top:12px;z-index:50;padding:10px 14px;border:2px solid #54aaff;border-radius:9px;background:#102b4d;color:#fff;font:700 15px system-ui;cursor:pointer;pointer-events:auto;box-shadow:0 2px 10px #000';
     $('fgame').appendChild(fullBtn);
@@ -482,7 +486,10 @@ function fps(box){
     dom.oncontextmenu=e=>e.preventDefault();
     const wh=e=>{if(active&&!over)setWeapon((wi+(e.deltaY>0?1:4))%5)};
     const noLock=()=>{nolock=false;upd();toast('O navegador não capturou o mouse. Clique novamente na tela ou use as setas para virar.')};
-    dom.onclick=()=>{if(active)return;try{if(!dom.requestPointerLock){noLock();return}const p=dom.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(e){noLock()}};
+    const captureMouse=()=>{try{if(!dom.requestPointerLock){noLock();return}const p=dom.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(e){noLock()}};
+    dom.onclick=()=>{if(!active&&!over)captureMouse()};
+    // A mensagem de derrota também funciona como botão de reinício em tela cheia.
+    msg.onclick=()=>{if(over){reset();captureMouse()}else if(!active)captureMouse()};
     document.addEventListener('pointerlockerror',noLock);
     addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('mouseup',mu);
     document.addEventListener('mousemove',mm);document.addEventListener('mousedown',md);document.addEventListener('wheel',wh);document.addEventListener('pointerlockchange',upd);
