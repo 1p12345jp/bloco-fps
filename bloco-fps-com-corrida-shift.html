@@ -131,7 +131,7 @@ function fps(box){
     };
     const flash=new T.Mesh(new T.BoxGeometry(.12,.12,.12),new T.MeshBasicMaterial({color:0xffe08a}));
 
-    false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0;
+    let me,bots=[],gr=[],trs=[],fxs=[],kills=0,over=false,yaw=0,pitch=0,cd=0,down=false,clk=0,active=false,nolock=false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0;
     const keys={},ray=new T.Raycaster();
 
     const upd=()=>{active=document.pointerLockElement===dom;if(active)ever=true;msg.style.display=(over||!active)?'flex':'none';msg.textContent=over?'Você caiu! Onda '+wave+' · Abates: '+kills+' · aperte Enter':'Clique na tela para capturar o mouse. Se não funcionar, use as setas para virar.'};
@@ -232,15 +232,24 @@ function fps(box){
     const reset=()=>{
       bots.forEach(b=>sc.remove(b.m));bots=[];gr.forEach(g=>sc.remove(g.m));gr=[];
       trs.forEach(t=>sc.remove(t.m));trs=[];fxs.forEach(f=>sc.remove(f.m));fxs=[];
-      me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;wave=0;next=0;curMap=-1;
+      me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
       $('fhp').textContent=100;$('fkl').textContent=0;
       setWeapon(1);startWave();upd();
     };
 
     const kd=e=>{
-      const k=e.key.toLowerCase();keys[k]=true;
-      if(k===' ')e.preventDefault();if(k.startsWith('arrow'))e.preventDefault();
+      const k=e.key.toLowerCase();
+      keys[k]=true;
+      if(k===' '||k.startsWith('arrow'))e.preventDefault();
+      if((k==='control'||k==='shift')&&keys.control&&keys.shift&&!e.repeat&&!over&&slideTimer<=0){
+        let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);
+        if(!f&&!r)f=1;
+        const l=Math.hypot(f,r);
+        slideVX=(-Math.sin(yaw)*f+Math.cos(yaw)*r)/l*.30;
+        slideVZ=(-Math.cos(yaw)*f-Math.sin(yaw)*r)/l*.30;
+        slideTimer=24;
+      }
       if(k==='r')startReload();
       if(k==='enter'&&over)reset();
       if(k.length===1&&'1234567'.includes(k)&&!over)setWeapon(+k-1);
@@ -269,8 +278,12 @@ function fps(box){
         yaw+=((keys.arrowleft?1:0)-(keys.arrowright?1:0))*.04;pitch=Math.max(-1.4,Math.min(1.4,pitch+((keys.arrowup?1:0)-(keys.arrowdown?1:0))*.03));
         if(grace>0)grace--;
         const f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);
-        if(f||r){
-          const l=Math.hypot(f,r),sp=keys.shift?.20:.12;
+        if(slideTimer>0){
+          if(!blocked(me.x+slideVX,me.z))me.x+=slideVX;
+          if(!blocked(me.x,me.z+slideVZ))me.z+=slideVZ;
+          slideVX*=.88;slideVZ*=.88;slideTimer--;
+        }else if(f||r){
+          const l=Math.hypot(f,r),sp=keys.control?.065:(keys.shift?.20:.12);
           const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)/l*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)/l*sp;
           if(!blocked(me.x+dx,me.z))me.x+=dx;
           if(!blocked(me.x,me.z+dz))me.z+=dz;
@@ -343,7 +356,7 @@ function fps(box){
       const sn=aim&&wi===4&&!over;
       const fv=sn?18:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
       sco.style.display=sn?'block':'none';gun.visible=!sn;
-      cam.position.set(me.x,1.6+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
+      cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       ren.render(sc,cam);requestAnimationFrame(loop);
     };
     loop();
