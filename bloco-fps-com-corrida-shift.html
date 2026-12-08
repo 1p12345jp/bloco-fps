@@ -416,11 +416,16 @@ function fps(box){
         mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
         mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh;
       };
-      // Braços montados por segmentos entre ombros, cotovelos e mãos, apontando para o rifle.
-      segment([-.53,1.58,.02],[-.34,1.39,.40],.29,.30,shirt);
-      segment([-.34,1.39,.40],[-.18,1.34,.66],.22,.22,skin);
-      segment([.53,1.58,.02],[.34,1.40,.55],.29,.30,shirt);
-      segment([.34,1.40,.55],[.18,1.34,.83],.22,.22,skin);
+      // Braços flexionados: cotovelos recuados e antebraços avançando até o rifle.
+      const joint=(x,y,z,r,material)=>{const q=new T.Mesh(new T.SphereGeometry(r,10,8),material);q.position.set(x,y,z);q.castShadow=true;q.receiveShadow=true;g.add(q)};
+      // Braço esquerdo: cotovelo bem dobrado para apoiar a parte dianteira.
+      segment([-.53,1.58,.02],[-.43,1.22,.30],.27,.28,shirt);
+      joint(-.43,1.22,.30,.135,shirt);
+      segment([-.43,1.22,.30],[-.16,1.32,.68],.19,.19,skin);
+      // Braço direito: cotovelo dobrado junto ao corpo e mão na empunhadura.
+      segment([.53,1.58,.02],[.40,1.20,.43],.27,.28,shirt);
+      joint(.40,1.20,.43,.135,shirt);
+      segment([.40,1.20,.43],[.16,1.32,.84],.19,.19,skin);
       const legs=[limb(.4,.8,.4,leg,-.2,.8),limb(.4,.8,.4,leg,.2,.8)];
       const botGunMat=new T.MeshStandardMaterial({color:0x151b25,metalness:.55,roughness:.4});
       const botMetal=new T.MeshStandardMaterial({color:0x9aa8bb,metalness:.7,roughness:.3});
