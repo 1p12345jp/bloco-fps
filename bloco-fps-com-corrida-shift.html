@@ -14,8 +14,9 @@ header p{margin:6px 0;color:#a9bad4}
 main{padding:12px}
 #box{display:inline-block;max-width:100%;background:#101a2b;border:1px solid #28466c;border-radius:14px;padding:10px;box-shadow:0 12px 45px #0008}
 #box canvas{max-width:100%;height:auto}
-#fgame:fullscreen{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#000}
-#fgame:fullscreen canvas{max-width:100vw!important;max-height:100vh!important;width:auto!important;height:auto!important}
+#fgame:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
+#fgame:fullscreen #fwrap{width:100vw!important;height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important}
+#fgame:fullscreen canvas{display:block!important;width:min(100vw,160vh)!important;height:auto!important;max-width:100vw!important;max-height:100vh!important;margin:auto!important}
 #fgame:fullscreen #ffull{position:fixed;right:14px;top:14px}
 #box p{max-width:640px;line-height:1.6;color:#c6d6eb;font-size:13px;margin:12px auto 2px}
 </style>
