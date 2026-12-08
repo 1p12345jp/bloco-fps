@@ -115,6 +115,11 @@ function fps(box){
       }
     };
     const blocked=(x,z)=>boxes.some(b=>Math.abs(x-b.x)<b.w/2+.4&&Math.abs(z-b.z)<b.d/2+.4);
+    // Altura do topo da rampa do Campo: permite caminhar pela inclinação.
+    const rampHeight=(x,z)=>{
+      if(x < -9.1 || x > -4.9 || z < 8.5 || z > 15.5)return 0;
+      return Math.max(0,.449 + .1207*(z-12));
+    };
 
     const WP=[
       {n:'Faca',melee:1,cd:25,dmg:3},
@@ -440,8 +445,9 @@ function fps(box){
           if(!blocked(me.x+dx,me.z))me.x+=dx;
           if(!blocked(me.x,me.z+dz))me.z+=dz;
         }
-        if(keys[' ']&&me.y<=0)me.vy=.16;
-        me.y+=me.vy;me.vy-=.008;if(me.y<=0){me.y=0;me.vy=0}
+        const floorY=curMap===0?rampHeight(me.x,me.z):0;
+        if(keys[' ']&&me.y<=floorY+.001)me.vy=.16;
+        me.y+=me.vy;me.vy-=.008;if(me.y<=floorY){me.y=floorY;me.vy=0}
         cd--;
         if(rt>0){rt--;if(rt===0){const w=WP[wi],a=ammo[wi],t=Math.min(w.mag-a.m,a.r);a.m+=t;a.r-=t;hud()}}
         if(clk>0)clk--;
