@@ -32,7 +32,7 @@ const $=id=>document.getElementById(id);
 function fps(box){
   box.innerHTML='<div id=fgame style=position:relative;display:inline-block>'
   +'<div style=position:absolute;top:8px;left:12px;color:#fff;font-weight:700;text-align:left;pointer-events:none;background:rgba(0,0,0,.35);padding:4px>Vida: <span id=fhp>100</span><br>Abates: <span id=fkl>0</span><br>Onda: <span id=fwv>1</span> · Bots: <span id=fbt>0</span></div>'
-  +'<div style=position:absolute;left:50%;top:50%;color:#fff;transform:translate(-50%,-50%);pointer-events:none;font-size:22px>+</div>'
+  +'<div id=faim style="position:absolute;left:50%;top:50%;z-index:30;color:#fff;transform:translate(-50%,-50%);pointer-events:none;font-size:28px;font-weight:900;text-shadow:0 1px 3px #000,0 0 5px #000">+</div>'
   +'<div id=fhm style=position:absolute;left:50%;top:50%;color:#ff5c7c;transform:translate(-50%,-50%);pointer-events:none;font-size:34px;font-weight:900;display:none>×</div>'
   +'<div id=fdm style=position:absolute;inset:0;background:rgba(255,0,0,.25);pointer-events:none;display:none></div>'
   +'<div id=ftoast style=position:absolute;left:0;right:0;top:14%;color:#fff;font-weight:900;font-size:26px;text-align:center;pointer-events:none></div>'
@@ -520,28 +520,51 @@ function fps(box){
         const bsp=Math.min(.05+wave*.004,.09),bcd=Math.max(35,90-wave*5),acc=Math.min(.35+wave*.03,.6);
         bots.forEach(b=>{
           const dx=me.x-b.x,dz=me.z-b.z,d=Math.hypot(dx,dz)||1;
-          // Direção desejada: aproximar do jogador ou circular quando estiver perto.
           let tx,tz;
           if(d>9){tx=dx/d;tz=dz/d}
           else{tx=-dz/d*.8*b.s;tz=dx/d*.8*b.s}
-          // Procura uma direção livre em leque para contornar paredes e cantos.
-          const angles=[0,25,-25,50,-50,75,-75,105,-105,140,-140,180];
+          // Steering com antecipação: verifica vários pontos à frente para não encostar no canto.
+          const angles=[0,20,-20,40,-40,60,-60,85,-85,110,-110,140,-140,180];
           let best=null,bestScore=-Infinity;
           for(const deg of angles){
             const a=deg*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
             const vx=tx*ca-tz*sa,vz=tx*sa+tz*ca;
-            const nx=b.x+vx*bsp,nz=b.z+vz*bsp;
-            if(botBlocked(nx,nz)||botBlocked(b.x+vx*bsp*.55,b.z+vz*bsp*.55))continue;
-            const score=vx*tx+vz*tz-Math.abs(deg)*.0007;
+            let clear=true;
+            for(const look of [.35,.7,1.05]){
+              if(botBlocked(b.x+vx*look,b.z+vz*look)){clear=false;break}
+            }
+            if(!clear)continue;
+            const score=vx*tx+vz*tz-Math.abs(deg)*.00035;
             if(score>bestScore){bestScore=score;best={vx,vz}}
           }
+          const oldX=b.x,oldZ=b.z;
           if(best){
             b.x+=best.vx*bsp;b.z+=best.vz*bsp;
-            b.lastX=b.x;b.lastZ=b.z;b.stuck=0;
           }else{
-            // Se estiver encurralado, tenta sair lateralmente no próximo ciclo.
-            b.stuck=(b.stuck||0)+1;
-            if(b.stuck>12){b.s=-b.s;b.stuck=0}
+            // Tenta deslizar rente à parede em cada eixo, sem ficar preso no canto.
+            const sx=[tx,-tx,0,0],sz=[0,0,tz,-tz];
+            for(let k=0;k<sx.length;k++){
+              if((sx[k]||sz[k])&&!botBlocked(b.x+sx[k]*bsp,b.z+sz[k]*bsp)){
+                b.x+=sx[k]*bsp;b.z+=sz[k]*bsp;break;
+              }
+            }
+          }
+          // Detecta falta de progresso e procura um ponto livre próximo para destravar.
+          const moved=Math.hypot(b.x-oldX,b.z-oldZ);
+          b.stuck=moved<.001?(b.stuck||0)+1:0;
+          if(b.stuck>35){
+            let escape=null,escapeScore=-Infinity;
+            for(let ring=.7;ring<=3.5;ring+=.35){
+              for(let a=0;a<Math.PI*2;a+=Math.PI/12){
+                const ex=b.x+Math.cos(a)*ring,ez=b.z+Math.sin(a)*ring;
+                if(botBlocked(ex,ez))continue;
+                const score=-Math.hypot(me.x-ex,me.z-ez)-ring*.08;
+                if(score>escapeScore){escapeScore=score;escape={x:ex,z:ez}}
+              }
+              if(escape)break;
+            }
+            if(escape){b.x=escape.x;b.z=escape.z}
+            b.stuck=0;b.s=-b.s;
           }
           b.m.position.set(b.x,0,b.z);b.m.rotation.y=Math.atan2(dx,dz);
           b.ph+=.25;const sw=Math.sin(b.ph)*.7;b.legs[0].rotation.x=sw;b.legs[1].rotation.x=-sw;
