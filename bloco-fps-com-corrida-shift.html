@@ -125,21 +125,21 @@ function fps(box){
     const gmat=c=>{if(!gcache[c]){const wood=c===0x5a3a22||c===0x6b4a2c||c===0x8a5a2b;gcache[c]=new T.MeshStandardMaterial({map:gtex(c,wood),roughness:wood?.92:.48,metalness:wood?0:.18})}return gcache[c]};
     const part=(g,w,h,d,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),gmat(c));m.position.set(x,y,z);g.add(m)};
     const mkGun=i=>{
-      // Modelos de armas fictícias com volumes arredondados e acabamento de shooter moderno.
+      // Modelos fictícios com linhas mais retas, acabamento fosco e detalhes angulares.
       const g=new T.Group();
       const dark=0x202735,mid=0x46536a,light=0xaab8c9,metal=0x737f91;
       const accent=[0x39c6d8,0xc6a15b,0x3d91d9,0xd18a42,0x8fc5df][i];
       const matc=(c,rough=.36,metalness=.48)=>new T.MeshPhysicalMaterial({color:c,roughness:rough,metalness,clearcoat:.32,clearcoatRoughness:.28});
       const add=(geo,ma,x,y,z,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,ma);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m};
       const cyl=(r1,r2,len,x,y,z,c,radial=16)=>add(new T.CylinderGeometry(r1,r2,len,radial),matc(c,.32,.65),x,y,z,Math.PI/2,0,0);
-      const sphere=(r,x,y,z,c,scale=[1,1,1])=>{const m=add(new T.SphereGeometry(r,16,12),matc(c,.3,.35),x,y,z);m.scale.set(...scale);return m};
-      const rounded=(w,h,d,x,y,z,c,r=.035)=>{
+      const sphere=(r,x,y,z,c,scale=[1,1,1])=>{const m=add(new T.SphereGeometry(r,8,6),matc(c,.3,.35),x,y,z);m.scale.set(...scale);return m};
+      const rounded=(w,h,d,x,y,z,c,r=.009)=>{
         const sh=new T.Shape(),a=Math.min(r,w/2-.001,h/2-.001);
         sh.moveTo(-w/2+a,-h/2);sh.lineTo(w/2-a,-h/2);sh.quadraticCurveTo(w/2,-h/2,w/2,-h/2+a);
         sh.lineTo(w/2,h/2-a);sh.quadraticCurveTo(w/2,h/2,w/2-a,h/2);
         sh.lineTo(-w/2+a,h/2);sh.quadraticCurveTo(-w/2,h/2,-w/2,h/2-a);
         sh.lineTo(-w/2,-h/2+a);sh.quadraticCurveTo(-w/2,-h/2,-w/2+a,-h/2);
-        const geo=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.018,bevelThickness:.016,curveSegments:8});
+        const geo=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.004,bevelThickness:.004,curveSegments:2});
         geo.translate(0,0,-d/2);return add(geo,matc(c,.38,.38),x,y,z);
       };
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
@@ -228,32 +228,46 @@ function fps(box){
       }
       // Deixa o conjunto da arma mais fino sem alterar o braço que será criado abaixo.
       g.children.forEach(o=>{
-        o.position.x*=.82;o.position.y*=.88;
-        o.scale.x*=.82;o.scale.y*=.88;
+        o.position.x*=.74;o.position.y*=.90;
+        o.scale.x*=.74;o.scale.y*=.90;
       });
-      // Braço e mão em tom bege de pele, sem luva escura.
-      const sleeveMat=new T.MeshStandardMaterial({color:0xd6aa83,roughness:.9,metalness:0});
-      const gloveMat=new T.MeshStandardMaterial({color:0xe2b994,roughness:.88,metalness:0});
-      const cuffMat=new T.MeshStandardMaterial({color:0xc9956d,roughness:.86,metalness:0});
+      // Dois braços em tom de pele, com mangas discretas e mãos visíveis.
+      const skinMat=new T.MeshStandardMaterial({color:0xd9ad89,roughness:.9,metalness:0});
+      const skinLight=new T.MeshStandardMaterial({color:0xe7c09e,roughness:.88,metalness:0});
+      const sleeveMat=new T.MeshStandardMaterial({color:0x263b32,roughness:.94,metalness:0});
       const between=(a,b,rTop,rBottom,material)=>{
         const va=new T.Vector3(...a),vb=new T.Vector3(...b),dir=new T.Vector3().subVectors(vb,va);
-        const mesh=new T.Mesh(new T.CylinderGeometry(rTop,rBottom,dir.length(),20,1),material);
-        mesh.position.copy(va.add(vb).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());g.add(mesh);return mesh;
+        const mesh=new T.Mesh(new T.CylinderGeometry(rTop,rBottom,dir.length(),12,1),material);
+        mesh.position.copy(va.add(vb).multiplyScalar(.5));
+        mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
+        g.add(mesh);return mesh;
       };
-      // Manga e antebraço entram pelo canto inferior direito da tela.
-      between([.48,-.62,.42],[.16,-.19,.38],.125,.09,sleeveMat);
-      const cuff=add(new T.CylinderGeometry(.088,.105,.075,20),cuffMat,.16,-.19,.38,0,0,-.62);
-      // Palma fica na frente do punho da arma, não atrás do modelo.
-      const palm=add(new T.SphereGeometry(.078,20,16),gloveMat,.075,-.135,.345);palm.scale.set(1.12,.82,1.28);
-      // Dedos curvados na frente da empunhadura.
-      for(let f=0;f<4;f++){
-        const x=.025+f*.029;
-        between([x,-.12,.405],[x+.012,-.205,.335],.020,.015,gloveMat);
-        const tip=add(new T.SphereGeometry(.018,12,10),gloveMat,x+.012,-.205,.335);tip.scale.set(1,.82,1.1);
+      const makeHand=(x,y,z,flip=1)=>{
+        const palm=add(new T.BoxGeometry(.115,.075,.145),skinLight,x,y,z);
+        palm.rotation.x=-.18;palm.rotation.z=flip*.08;
+        for(let f=0;f<4;f++){
+          const fx=x+(f-1.5)*.027;
+          between([fx,y-.008,z-.025],[fx+flip*.006,y-.045,z-.095],.014,.011,skinLight);
+        }
+        between([x+flip*.048,y+.005,z+.012],[x+flip*.075,y-.035,z-.045],.017,.013,skinLight);
+      };
+      if(i===1){
+        // Pistola: os dois antebraços entram pelas laterais e as mãos se encontram no cabo.
+        between([-.48,-.57,.48],[-.075,-.15,.16],.105,.075,sleeveMat);
+        between([.48,-.57,.48],[.075,-.15,.16],.105,.075,sleeveMat);
+        between([-.075,-.15,.16],[-.035,-.105,.085],.052,.042,skinMat);
+        between([.075,-.15,.16],[.035,-.105,.085],.052,.042,skinMat);
+        makeHand(-.035,-.105,.055,-1);
+        makeHand(.035,-.105,.055,1);
+      }else{
+        // Mão principal na empunhadura e segunda mão apoiando a parte dianteira.
+        between([.50,-.58,.48],[.10,-.16,.22],.11,.078,sleeveMat);
+        between([-.52,-.58,.46],[-.13,-.025,-.40],.11,.078,sleeveMat);
+        between([.10,-.16,.22],[.065,-.10,.13],.052,.042,skinMat);
+        between([-.13,-.025,-.40],[-.075,.015,-.48],.052,.042,skinMat);
+        makeHand(.065,-.095,.12,1);
+        makeHand(-.075,.015,-.49,-1);
       }
-      // Polegar atravessando a lateral da empunhadura.
-      between([-.005,-.115,.34],[.045,-.175,.39],.024,.019,gloveMat);
-      const knuckle=add(new T.SphereGeometry(.023,12,10),gloveMat,.045,-.175,.39);knuckle.scale.set(1.15,.8,1);
       g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.geometry&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()}});
       return g;
     };
