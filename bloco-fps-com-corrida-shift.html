@@ -132,13 +132,13 @@ function fps(box){
         const leaf1=new T.MeshStandardMaterial({color:0x246b32,roughness:.92});
         const leaf2=new T.MeshStandardMaterial({color:0x347d38,roughness:.92});
         const addTree=(x,z,s=1)=>{
-          const trunk=new T.Mesh(new T.CylinderGeometry(.28*s,.38*s,2.5*s,8),bark);
-          trunk.position.set(x,1.25*s,z);trunk.castShadow=true;trunk.receiveShadow=true;sc.add(trunk);wm.push(trunk);
-          const crown=new T.Mesh(new T.ConeGeometry(1.25*s,2.8*s,8),leaf1);
-          crown.position.set(x,3.15*s,z);crown.castShadow=true;sc.add(crown);wm.push(crown);
-          const crown2=new T.Mesh(new T.ConeGeometry(.95*s,2.2*s,8),leaf2);
-          crown2.position.set(x,4.15*s,z);crown2.castShadow=true;sc.add(crown2);wm.push(crown2);
-          boxes.push({x,z,w:.95*s,d:.95*s});
+          const trunk=new T.Mesh(new T.CylinderGeometry(.72*s,.9*s,3.5*s,10),bark);
+          trunk.position.set(x,1.75*s,z);trunk.castShadow=true;trunk.receiveShadow=true;sc.add(trunk);wm.push(trunk);
+          const crown=new T.Mesh(new T.SphereGeometry(2.05*s,10,8),leaf1);
+          crown.position.set(x,4.1*s,z);crown.castShadow=true;sc.add(crown);wm.push(crown);
+          const crown2=new T.Mesh(new T.SphereGeometry(1.55*s,10,8),leaf2);
+          crown2.position.set(x+.35*s,5.1*s,z-.2*s);crown2.castShadow=true;sc.add(crown2);wm.push(crown2);
+          boxes.push({x,z,w:2.1*s,d:2.1*s});
         };
         const addLog=(x,z,len,angle=0)=>{
           const log=new T.Mesh(new T.CylinderGeometry(.32,.32,len,10),bark);
@@ -147,7 +147,8 @@ function fps(box){
           const dx=Math.abs(Math.cos(angle))*len/2+.4,dz=Math.abs(Math.sin(angle))*len/2+.4;
           boxes.push({x,z,w:dx*2,d:dz*2});
         };
-        [[-20,-16,1.1],[-8,-19,.9],[8,-17,1.15],[21,-12,.95],[-22,1,1],[-7,4,1.1],[10,2,.95],[22,8,1.1],[-19,17,.9],[1,16,1.05],[19,21,.95]].forEach(p=>addTree(...p));
+        // Três árvores grandes e grossas, espalhadas para servirem de cobertura.
+        [[-14,-5,1.35],[13,-9,1.4],[0,15,1.45]].forEach(p=>addTree(...p));
         addLog(-14,-7,5,.35);addLog(3,-8,4,-.5);addLog(15,12,5,.2);addLog(-8,21,4,-.25);
       }
     };
