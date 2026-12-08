@@ -15,8 +15,8 @@ main{padding:12px}
 #box{display:inline-block;max-width:100%;background:#101a2b;border:1px solid #28466c;border-radius:14px;padding:10px;box-shadow:0 12px 45px #0008}
 #box canvas{max-width:100%;height:auto}
 #fgame:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
-#fgame:fullscreen #fwrap{width:100vw!important;height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important}
-#fgame:fullscreen canvas{display:block!important;width:min(100vw,160vh)!important;height:auto!important;max-width:100vw!important;max-height:100vh!important;margin:auto!important}
+#fgame:fullscreen #fwrap{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important}
+#fgame:fullscreen canvas{display:block!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important}
 #fgame:fullscreen #ffull{position:fixed;right:14px;top:14px}
 #box p{max-width:640px;line-height:1.6;color:#c6d6eb;font-size:13px;margin:12px auto 2px}
 </style>
@@ -63,6 +63,8 @@ function fps(box){
     $('fwrap').parentNode.appendChild(sco);
     const sc=new T.Scene();sc.background=new T.Color(0x87ceeb);sc.fog=new T.Fog(0x87ceeb,28,92);
     const cam=new T.PerspectiveCamera(75,W/H,.1,100);cam.rotation.order='YXZ';sc.add(cam);
+    const resizeGame=()=>{const full=document.fullscreenElement===$('fgame');const w=full?window.innerWidth:W;const h=full?window.innerHeight:H;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};
+    document.addEventListener('fullscreenchange',resizeGame);window.addEventListener('resize',resizeGame);
     sc.add(new T.HemisphereLight(0xdceeff,0x526044,1.25));
     sc.add(new T.AmbientLight(0xffffff,.22));
     const sun=new T.DirectionalLight(0xfff1d6,1.15);sun.position.set(-12,24,10);sun.castShadow=true;
@@ -465,7 +467,7 @@ function fps(box){
     document.addEventListener('mousemove',mm);document.addEventListener('mousedown',md);document.addEventListener('wheel',wh);document.addEventListener('pointerlockchange',upd);
     cleanup=()=>{
       removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('mouseup',mu);
-      document.removeEventListener('mousemove',mm);document.removeEventListener('mousedown',md);document.removeEventListener('wheel',wh);document.removeEventListener('pointerlockchange',upd);document.removeEventListener('pointerlockerror',noLock);
+      document.removeEventListener('mousemove',mm);document.removeEventListener('mousedown',md);document.removeEventListener('wheel',wh);document.removeEventListener('pointerlockchange',upd);document.removeEventListener('pointerlockerror',noLock);document.removeEventListener('fullscreenchange',resizeGame);window.removeEventListener('resize',resizeGame);
       if(document.pointerLockElement===dom)document.exitPointerLock();ren.dispose();
     };
     reset();
