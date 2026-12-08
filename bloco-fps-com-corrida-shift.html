@@ -520,10 +520,29 @@ function fps(box){
         const bsp=Math.min(.05+wave*.004,.09),bcd=Math.max(35,90-wave*5),acc=Math.min(.35+wave*.03,.6);
         bots.forEach(b=>{
           const dx=me.x-b.x,dz=me.z-b.z,d=Math.hypot(dx,dz)||1;
-          let mx,mz;
-          if(d>9){mx=dx/d*bsp;mz=dz/d*bsp}else{mx=-dz/d*bsp*.8*b.s;mz=dx/d*bsp*.8*b.s}
-          if(!botBlocked(b.x+mx,b.z))b.x+=mx;else b.s=-b.s;
-          if(!botBlocked(b.x,b.z+mz))b.z+=mz;else b.s=-b.s;
+          // Direção desejada: aproximar do jogador ou circular quando estiver perto.
+          let tx,tz;
+          if(d>9){tx=dx/d;tz=dz/d}
+          else{tx=-dz/d*.8*b.s;tz=dx/d*.8*b.s}
+          // Procura uma direção livre em leque para contornar paredes e cantos.
+          const angles=[0,25,-25,50,-50,75,-75,105,-105,140,-140,180];
+          let best=null,bestScore=-Infinity;
+          for(const deg of angles){
+            const a=deg*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+            const vx=tx*ca-tz*sa,vz=tx*sa+tz*ca;
+            const nx=b.x+vx*bsp,nz=b.z+vz*bsp;
+            if(botBlocked(nx,nz)||botBlocked(b.x+vx*bsp*.55,b.z+vz*bsp*.55))continue;
+            const score=vx*tx+vz*tz-Math.abs(deg)*.0007;
+            if(score>bestScore){bestScore=score;best={vx,vz}}
+          }
+          if(best){
+            b.x+=best.vx*bsp;b.z+=best.vz*bsp;
+            b.lastX=b.x;b.lastZ=b.z;b.stuck=0;
+          }else{
+            // Se estiver encurralado, tenta sair lateralmente no próximo ciclo.
+            b.stuck=(b.stuck||0)+1;
+            if(b.stuck>12){b.s=-b.s;b.stuck=0}
+          }
           b.m.position.set(b.x,0,b.z);b.m.rotation.y=Math.atan2(dx,dz);
           b.ph+=.25;const sw=Math.sin(b.ph)*.7;b.legs[0].rotation.x=sw;b.legs[1].rotation.x=-sw;
           if(b.fl>0)b.fl--;b.ms.forEach(q=>q.emissive.setHex(b.fl>0?0x888888:0));
