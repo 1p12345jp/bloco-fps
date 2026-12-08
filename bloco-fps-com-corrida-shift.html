@@ -121,8 +121,11 @@ function fps(box){
       wm.forEach(m=>{sc.remove(m);m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()});boxes=[];wm=[];
       const mp=MAPS[i];if(fl.material.map)fl.material.map.dispose();const ft=mkFloor(i);ft.repeat.set(15,15);fl.material.map=ft;fl.material.color.setHex(0xffffff);fl.material.needsUpdate=true;sc.background.setHex(mp.sky);sc.fog.color.setHex(mp.sky);
       sun.intensity=i===2?.48:1.15;fillLight.intensity=i===2?.12:.28;
-      addBox(0,-30,61,4,1,0x666b7a);addBox(0,30,61,4,1,0x666b7a);addBox(-30,0,1,4,61,0x666b7a);addBox(30,0,1,4,61,0x666b7a);
-      mp.bx.forEach(a=>addBox(a[0],a[1],a[2],a[3],a[4],a[5]));
+      // O Campo fica aberto, sem paredes de contorno nem obstáculos antigos.
+      if(i!==0){
+        addBox(0,-30,61,4,1,0x666b7a);addBox(0,30,61,4,1,0x666b7a);addBox(-30,0,1,4,61,0x666b7a);addBox(30,0,1,4,61,0x666b7a);
+        mp.bx.forEach(a=>addBox(a[0],a[1],a[2],a[3],a[4],a[5]));
+      }
       if(i===0){
         // Campo natural: árvores e troncos caídos no lugar das paredes e rampas.
         const bark=new T.MeshStandardMaterial({color:0x654126,roughness:1});
