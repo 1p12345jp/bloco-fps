@@ -92,39 +92,27 @@ function fps(box){
     const vestTex=tex(32,32,(x,w,h)=>{x.fillStyle='#d9455f';x.fillRect(0,0,w,h);x.fillStyle='#8f2a3d';x.fillRect(14,0,4,h);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(2,6,10,8);x.fillRect(20,6,10,8);x.fillStyle='#2b2b33';x.fillRect(0,24,w,5);x.fillStyle='#e8c95a';x.fillRect(14,24,4,5)});
     let boxes=[],wm=[];
     const MAPS=[
-      {n:'Campo',fl:0x102b18,sky:0x87ceeb,bx:[[-10,-8,6,3,2,0xb08a5a],[10,-8,2,3,6,0xb08a5a],[0,0,4,2,4,0xb08a5a],[-12,10,2,3,8,0xb08a5a],[12,12,6,3,2,0xb08a5a],[0,-18,8,2,2,0xb08a5a],[-20,-15,3,3,3,0xb08a5a],[20,-2,3,3,3,0xb08a5a]]},
+      {n:'Campo',fl:0x102b18,sky:0x87ceeb,bx:[[-10,-8,6,1.8,2,0x101a36],[10,-8,2,2.2,6,0x21143f],[0,0,4,1.6,4,0x171d43]]},
       {n:'Deserto',fl:0xd9b46a,sky:0xf2c88a,bx:[[-8,-5,3,5,3,0xc08a4a],[8,-5,3,5,3,0xc08a4a],[0,-14,10,2,2,0xa8753a],[-18,5,2,4,10,0xa8753a],[18,5,2,4,10,0xa8753a],[0,5,3,3,3,0xc08a4a],[-6,15,4,2,2,0xa8753a],[6,15,4,2,2,0xa8753a]]},
       {n:'Noite',fl:0x2b2f4a,sky:0x0b0d1f,bx:[[-14,-10,4,4,4,0x7c5cff],[14,-10,4,4,4,0x22d3ee],[0,-4,12,1.5,2,0xff5c7c],[-8,8,2,4,8,0x7c5cff],[8,8,2,4,8,0x22d3ee],[0,-20,6,3,3,0xff5c7c],[-22,0,3,4,3,0x7c5cff],[22,0,3,4,3,0x22d3ee]]}
     ];
-    const addBox=(x,z,w,h,d,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),bmat(col,w,h,d));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);boxes.push({x,z,w,d});wm.push(m)};
+    const addBox=(x,z,w,h,d,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:col,roughness:.96,metalness:0}));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);boxes.push({x,z,w,d});wm.push(m)};
     const loadMap=i=>{
-      wm.forEach(m=>{sc.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose()});boxes=[];wm=[];
+      wm.forEach(m=>{sc.remove(m);m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()});boxes=[];wm=[];
       const mp=MAPS[i];if(fl.material.map)fl.material.map.dispose();const ft=mkFloor(i);ft.repeat.set(15,15);fl.material.map=ft;fl.material.color.setHex(0xffffff);fl.material.needsUpdate=true;sc.background.setHex(mp.sky);sc.fog.color.setHex(mp.sky);
       sun.intensity=i===2?.48:1.15;fillLight.intensity=i===2?.12:.28;
       addBox(0,-30,61,4,1,0x666b7a);addBox(0,30,61,4,1,0x666b7a);addBox(-30,0,1,4,61,0x666b7a);addBox(30,0,1,4,61,0x666b7a);
       mp.bx.forEach(a=>addBox(a[0],a[1],a[2],a[3],a[4],a[5]));
       if(i===0){
-        // Arena Campo: coberturas azul-marinho e roxo escuro.
-        addBox(-6,-5,7,2.6,.8,0x101a36);
-        addBox(7,-1,.8,3.2,7,0x21143f);
-        addBox(2,9,8,2.8,.8,0x171d43);
-        addBox(-15,7,.8,3.4,8,0x352052);
-        addBox(15,12,7,2.5,.8,0x291744);
-        addBox(-1,-15,9,2.5,.8,0x111b3b);
-        // Rampas inclinadas com estrutura sólida e colisão aproximada.
-        const rampA=new T.Mesh(new T.BoxGeometry(5,.38,7),bmat(0x26345e,5,.38,7));
-        rampA.position.set(-12,.72,-5);rampA.rotation.x=-.22;
-        rampA.castShadow=true;rampA.receiveShadow=true;sc.add(rampA);wm.push(rampA);
-        boxes.push({x:-12,z:-5,w:5,d:7});
-        const rampB=new T.Mesh(new T.BoxGeometry(5,.38,7),bmat(0x40245e,5,.38,7));
-        rampB.position.set(11,.72,4);rampB.rotation.x=.22;
-        rampB.castShadow=true;rampB.receiveShadow=true;sc.add(rampB);wm.push(rampB);
-        boxes.push({x:11,z:4,w:5,d:7});
-        // Pequenos blocos baixos para criar rotas e pontos de cobertura.
-        addBox(-19,-2,4,1.2,4,0x1a2448);
-        addBox(19,-12,4,1.2,4,0x352052);
+        // Campo simples: poucas paredes lisas, sem textura pontilhada.
+        addBox(-15,5,7,2.2,.7,0x101a36);
+        addBox(15,-3,.7,2.6,8,0x352052);
+        // Rampa lisa, baixa e larga; sem colisão bloqueando a passagem.
+        const rampMat=new T.MeshStandardMaterial({color:0x21143f,roughness:.98,metalness:0});
+        const ramp=new T.Mesh(new T.BoxGeometry(5,.22,7),rampMat);
+        ramp.position.set(-7,.34,12);ramp.rotation.x=-.12;
+        ramp.castShadow=true;ramp.receiveShadow=true;sc.add(ramp);wm.push(ramp);
       }
-
     };
     const blocked=(x,z)=>boxes.some(b=>Math.abs(x-b.x)<b.w/2+.4&&Math.abs(z-b.z)<b.d/2+.4);
 
