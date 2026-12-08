@@ -59,7 +59,7 @@ function fps(box){
     const sun=new T.DirectionalLight(0xfff1d6,1.15);sun.position.set(-12,24,10);sun.castShadow=true;
     sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=.5;sun.shadow.camera.far=80;sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;sc.add(sun);
     const fillLight=new T.DirectionalLight(0x9ecbff,.28);fillLight.position.set(12,8,-14);sc.add(fillLight);
-    const fl=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshLambertMaterial({color:0x5a8f4e}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+    const fl=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshLambertMaterial({color:0x203d27}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
     const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.78,metalness:.04});
     const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.wrapS=t.wrapT=T.RepeatWrapping;return t};
     const crate=(x,w,h,col)=>{
@@ -80,7 +80,7 @@ function fps(box){
       const t=b.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(Math.max(w,d)/2)),Math.max(1,Math.round(h/2)));
       return new T.MeshStandardMaterial({map:t,roughness:.88,metalness:.02});
     };
-    const FC=['#4f8a44','#d2ad66','#262a45'];
+    const FC=['#203d27','#d2ad66','#262a45'];
     const mkFloor=i=>tex(64,64,(x,w,h)=>{
       x.fillStyle=FC[i];x.fillRect(0,0,w,h);
       for(let k=0;k<400;k++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.14)':'rgba(255,255,255,.12)';x.fillRect(Math.random()*w|0,Math.random()*h|0,2,2)}
@@ -92,7 +92,7 @@ function fps(box){
     const vestTex=tex(32,32,(x,w,h)=>{x.fillStyle='#d9455f';x.fillRect(0,0,w,h);x.fillStyle='#8f2a3d';x.fillRect(14,0,4,h);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(2,6,10,8);x.fillRect(20,6,10,8);x.fillStyle='#2b2b33';x.fillRect(0,24,w,5);x.fillStyle='#e8c95a';x.fillRect(14,24,4,5)});
     let boxes=[],wm=[];
     const MAPS=[
-      {n:'Campo',fl:0x5a8f4e,sky:0x87ceeb,bx:[[-10,-8,6,3,2,0xb08a5a],[10,-8,2,3,6,0xb08a5a],[0,0,4,2,4,0xb08a5a],[-12,10,2,3,8,0xb08a5a],[12,12,6,3,2,0xb08a5a],[0,-18,8,2,2,0xb08a5a],[-20,-15,3,3,3,0xb08a5a],[20,-2,3,3,3,0xb08a5a]]},
+      {n:'Campo',fl:0x203d27,sky:0x87ceeb,bx:[[-10,-8,6,3,2,0xb08a5a],[10,-8,2,3,6,0xb08a5a],[0,0,4,2,4,0xb08a5a],[-12,10,2,3,8,0xb08a5a],[12,12,6,3,2,0xb08a5a],[0,-18,8,2,2,0xb08a5a],[-20,-15,3,3,3,0xb08a5a],[20,-2,3,3,3,0xb08a5a]]},
       {n:'Deserto',fl:0xd9b46a,sky:0xf2c88a,bx:[[-8,-5,3,5,3,0xc08a4a],[8,-5,3,5,3,0xc08a4a],[0,-14,10,2,2,0xa8753a],[-18,5,2,4,10,0xa8753a],[18,5,2,4,10,0xa8753a],[0,5,3,3,3,0xc08a4a],[-6,15,4,2,2,0xa8753a],[6,15,4,2,2,0xa8753a]]},
       {n:'Noite',fl:0x2b2f4a,sky:0x0b0d1f,bx:[[-14,-10,4,4,4,0x7c5cff],[14,-10,4,4,4,0x22d3ee],[0,-4,12,1.5,2,0xff5c7c],[-8,8,2,4,8,0x7c5cff],[8,8,2,4,8,0x22d3ee],[0,-20,6,3,3,0xff5c7c],[-22,0,3,4,3,0x7c5cff],[22,0,3,4,3,0x22d3ee]]}
     ];
