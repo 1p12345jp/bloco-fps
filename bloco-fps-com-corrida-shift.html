@@ -107,19 +107,41 @@ function fps(box){
         // Campo simples: poucas paredes lisas, sem textura pontilhada.
         addBox(-15,5,7,2.2,.7,0x101a36);
         addBox(15,-3,.7,2.6,8,0x352052);
-        // Rampa lisa, baixa e larga; sem colisão bloqueando a passagem.
-        const rampMat=new T.MeshStandardMaterial({color:0x21143f,roughness:.98,metalness:0});
-        const ramp=new T.Mesh(new T.BoxGeometry(5,.22,7),rampMat);
-        ramp.position.set(-7,.34,12);ramp.rotation.x=-.12;
-        ramp.castShadow=true;ramp.receiveShadow=true;sc.add(ramp);wm.push(ramp);
+        // Duas rampas maciças, com laterais e interior fechados.
+        const makeRamp=(cx)=>{
+          const w=5.5,z0=7.5,z1=16.5,h=1.65,x0=cx-w/2,x1=cx+w/2;
+          const verts=[
+            x0,0,z0,  x1,0,z0,  x0,0,z1,  x1,0,z1,
+            x0,h,z1,  x1,h,z1
+          ];
+          const indices=[
+            0,2,3, 0,3,1,       // base
+            2,4,5, 2,5,3,       // superfície inclinada
+            0,4,2,              // lateral esquerda
+            1,3,5,              // lateral direita
+            0,1,5, 0,5,4,       // fechamento da entrada
+            2,4,5, 2,5,3        // fechamento do topo (reforço)
+          ];
+          const geo=new T.BufferGeometry();
+          geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+          geo.setIndex(indices);geo.computeVertexNormals();
+          const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x21143f,roughness:.98,metalness:0,side:T.DoubleSide}));
+          mesh.position.y=.02;mesh.castShadow=true;mesh.receiveShadow=true;sc.add(mesh);wm.push(mesh);
+        };
+        makeRamp(-12);
+        makeRamp(12);
       }
     };
     const blocked=(x,z)=>boxes.some(b=>Math.abs(x-b.x)<b.w/2+.4&&Math.abs(z-b.z)<b.d/2+.4);
-    // Altura do topo da rampa do Campo: permite caminhar pela inclinação.
+    // Altura do topo das duas rampas do Campo.
     const rampHeight=(x,z)=>{
-      if(x < -9.1 || x > -4.9 || z < 8.5 || z > 15.5)return 0;
-      return Math.max(0,.449 + .1207*(z-12));
+      if(curMap!==0||z<7.5||z>16.5)return 0;
+      if((x>=-14.75&&x<=-9.25)||(x>=9.25&&x<=14.75))
+        return Math.max(0,.02+1.65*(z-7.5)/9);
+      return 0;
     };
+    // Bots tratam as rampas maciças como obstáculos e não atravessam seu interior.
+    const botBlocked=(x,z)=>blocked(x,z)||(curMap===0&&z>=7.0&&z<=17.0&&((x>=-15.2&&x<=-8.8)||(x>=8.8&&x<=15.2)));
 
     const WP=[
       {n:'Faca',melee:1,cd:25,dmg:3},
@@ -366,7 +388,7 @@ function fps(box){
     };
     const mkBot=()=>{
       let x,z,t=0;
-      do{x=Math.random()*54-27;z=Math.random()*54-27;t++}while((blocked(x,z)||Math.hypot(x-me.x,z-me.z)<18)&&t<60);
+      do{x=Math.random()*54-27;z=Math.random()*54-27;t++}while((botBlocked(x,z)||Math.hypot(x-me.x,z-me.z)<18)&&t<60);
       const sk=pick(SKIN),tc=pick(TOR),lc=pick(LEG);
       const skin=mat(sk),tor=mat(tc),leg=mat(lc);
       const shirt=new T.MeshLambertMaterial({map:shirtT(tc)}),face=new T.MeshLambertMaterial({map:faceT(sk)});
@@ -458,8 +480,8 @@ function fps(box){
           const dx=me.x-b.x,dz=me.z-b.z,d=Math.hypot(dx,dz)||1;
           let mx,mz;
           if(d>9){mx=dx/d*bsp;mz=dz/d*bsp}else{mx=-dz/d*bsp*.8*b.s;mz=dx/d*bsp*.8*b.s}
-          if(!blocked(b.x+mx,b.z))b.x+=mx;else b.s=-b.s;
-          if(!blocked(b.x,b.z+mz))b.z+=mz;else b.s=-b.s;
+          if(!botBlocked(b.x+mx,b.z))b.x+=mx;else b.s=-b.s;
+          if(!botBlocked(b.x,b.z+mz))b.z+=mz;else b.s=-b.s;
           b.m.position.set(b.x,0,b.z);b.m.rotation.y=Math.atan2(dx,dz);
           b.ph+=.25;const sw=Math.sin(b.ph)*.7;b.legs[0].rotation.x=sw;b.legs[1].rotation.x=-sw;b.arms[0].rotation.x=-sw;b.arms[1].rotation.x=sw;
           if(b.fl>0)b.fl--;b.ms.forEach(q=>q.emissive.setHex(b.fl>0?0x888888:0));
