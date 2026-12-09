@@ -197,35 +197,25 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // Faca refeita do zero: cabo preto curvo e lâmina com curva de gancho.
-        const handleMat=matc(0x080a0e,.3,.55);
-        const bladeMat=matc(0x16dfe5,.2,.68);
-        const grip=new T.Shape();
-        grip.moveTo(.08,-.24);
-        grip.quadraticCurveTo(.22,-.23,.34,-.34);
-        grip.quadraticCurveTo(.46,-.45,.48,-.58);
-        grip.quadraticCurveTo(.49,-.66,.42,-.68);
-        grip.quadraticCurveTo(.35,-.69,.32,-.61);
-        grip.quadraticCurveTo(.28,-.49,.17,-.42);
-        grip.quadraticCurveTo(.09,-.37,.035,-.31);
-        grip.quadraticCurveTo(.015,-.27,.08,-.24);
-        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.105,bevelEnabled:true,bevelSegments:2,bevelSize:.01,bevelThickness:.009});
-        gripGeo.translate(0,0,-.18);
-        add(gripGeo,handleMat,0,0,0);
-        // Pequenos detalhes metálicos escuros no cabo, sem peças verdes ou esferas claras.
-        rounded(.035,.018,.012,.18,-.31,-.165,0x303744,.004);
-        rounded(.035,.018,.012,.34,-.48,-.165,0x303744,.004);
-        // Lâmina curva: sai do cabo, arqueia para a esquerda e termina em ponta levantada.
+        // M9 simples: lâmina reta e pontuda, guarda transversal e cabo preto reto.
+        const black=matc(0x090b10,.28,.72);
+        const steel=matc(0x18dce5,.2,.7);
         const blade=new T.Shape();
-        blade.moveTo(.075,-.24);
-        blade.quadraticCurveTo(-.015,-.02,-.16,.18);
-        blade.quadraticCurveTo(-.30,.38,-.43,.49);
-        blade.quadraticCurveTo(-.37,.28,-.28,.10);
-        blade.quadraticCurveTo(-.17,-.12,.045,-.30);
+        blade.moveTo(-.055,-.12);
+        blade.lineTo(.055,-.12);
+        blade.lineTo(.075,.30);
+        blade.lineTo(.025,.62);
+        blade.lineTo(-.045,.62);
+        blade.lineTo(-.075,.30);
         blade.closePath();
-        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.009,bevelThickness:.008});
-        bladeGeo.translate(0,0,-.205);
-        add(bladeGeo,bladeMat,0,0,0);
+        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.007});
+        bladeGeo.translate(0,0,-.19);
+        add(bladeGeo,steel,0,0,0);
+        // Guarda curta e cabo reto, alinhado com a lâmina.
+        rounded(.27,.045,.075,0,-.145,-.165,0x11151c,.012);
+        rounded(.105,.30,.09,0,-.315,-.165,0x090b10,.018);
+        for(let j=0;j<4;j++) rounded(.112,.018,.096,0,-.225-j*.062,-.165,0x252b35,.008);
+        rounded(.035,.035,.018,0,-.475,-.165,0x151a22,.01);
             }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
@@ -327,17 +317,15 @@ function fps(box){
         between([x+flip*.048,y+.005,z+.012],[x+flip*.075,y-.035,z-.045],.017,.013,skinLight);
       };
       if(i===0){
-        // Braço vermelho quadrado, com cotovelo em ângulo seco até o cabo.
-        const redArm=new T.MeshStandardMaterial({color:0xb52d32,roughness:.82,metalness:0});
+        // Braço quadrado em tom de pele, com cotovelo em ângulo seco até o cabo.
+        const skinArm=new T.MeshStandardMaterial({color:0xc98f68,roughness:.86,metalness:0});
         const blockSegment=(a,b,w,d)=>{
           const va=new T.Vector3(...a),vb=new T.Vector3(...b),dir=vb.clone().sub(va);
-          const mesh=new T.Mesh(new T.BoxGeometry(w,dir.length(),d),redArm);
+          const mesh=new T.Mesh(new T.BoxGeometry(w,dir.length(),d),skinArm);
           mesh.position.copy(va.add(vb).multiplyScalar(.5));
           mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
           mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);
         };
-        // Braço vermelho quadrado dentro da área visível, vindo do canto inferior direito.
-        // Cotovelo em curva seca e punho alinhado diretamente ao cabo preto.
         blockSegment([.48,-.48,.18],[.32,-.34,-.02],.17,.16);
         blockSegment([.32,-.34,-.02],[.13,-.27,-.16],.145,.14);
             }else if(i===1){
