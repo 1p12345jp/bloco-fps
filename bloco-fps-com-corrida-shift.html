@@ -198,10 +198,12 @@ function fps(box){
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
         // Foice clássica: cabo comprido de madeira e lâmina prateada curva na ponta.
-        const wood= new T.MeshStandardMaterial({color:0x70421f,roughness:.88,metalness:0});
-        const woodLight=new T.MeshStandardMaterial({color:0x98602f,roughness:.86,metalness:0});
-        const silver=new T.MeshStandardMaterial({color:0xd8dde3,roughness:.32,metalness:.22});
-        const silverEdge=new T.MeshStandardMaterial({color:0xffffff,roughness:.26,metalness:.12});
+        // MeshBasicMaterial ignora a iluminação do cenário: mantém marrom e prata sem tingimento verde.
+        const wood=new T.MeshBasicMaterial({color:0x70421f});
+        const woodLight=new T.MeshBasicMaterial({color:0x98602f});
+        const silver=new T.MeshBasicMaterial({color:0xc8cdd3,side:T.DoubleSide});
+        const silverEdge=new T.MeshBasicMaterial({color:0xf7f8fa,side:T.DoubleSide});
+
 
         // Cabo longo, fino e reto, em madeira marrom.
         add(new T.BoxGeometry(.055,.78,.055),wood,.205,-.245,-.16);
@@ -231,7 +233,7 @@ function fps(box){
         shineGeo.translate(0,0,-.155);
         add(shineGeo,silverEdge,0,0,0);
         // Encaixe escuro entre a madeira e a lâmina.
-        add(new T.BoxGeometry(.09,.055,.085),new T.MeshStandardMaterial({color:0x30343a,roughness:.72,metalness:.12}),.205,-.015,-.16);
+        add(new T.BoxGeometry(.09,.055,.085),new T.MeshBasicMaterial({color:0x30343a}),.205,-.015,-.16);
       }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
