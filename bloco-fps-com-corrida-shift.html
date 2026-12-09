@@ -209,11 +209,12 @@ function fps(box){
         grip.quadraticCurveTo(.22,-.30,.10,-.23);
         grip.quadraticCurveTo(.015,-.18,-.055,-.12);
         grip.quadraticCurveTo(-.09,-.07,-.035,-.02);
-        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.13,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.01});
-        gripGeo.translate(0,0,-.12);
+        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.16,bevelEnabled:true,bevelSegments:3,bevelSize:.016,bevelThickness:.012});
+        // Avança bastante em direção à câmera para ficar claramente por cima da luva.
+        gripGeo.translate(0,0,-.48);
         add(gripGeo,handleMat,0,0,0);
-        const edgePts=[new T.Vector3(.015,-.055,-.045),new T.Vector3(.15,-.13,-.045),new T.Vector3(.29,-.27,-.045),new T.Vector3(.37,-.43,-.045)];
-        add(new T.TubeGeometry(new T.CatmullRomCurve3(edgePts),20,.012,8,false),greenMat,0,0,0);
+        const edgePts=[new T.Vector3(.015,-.055,-.395),new T.Vector3(.15,-.13,-.395),new T.Vector3(.29,-.27,-.395),new T.Vector3(.37,-.43,-.395)];
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(edgePts),24,.014,8,false),greenMat,0,0,0);
         // Lâmina posicionada no centro, saindo diretamente da articulação do cabo.
         const blade=new T.Shape();
         blade.moveTo(-.045,-.10);blade.quadraticCurveTo(-.13,.10,-.27,.39);
@@ -234,9 +235,9 @@ function fps(box){
         gripTop.closePath();
         const gripTopGeo=new T.ExtrudeGeometry(gripTop,{depth:.055,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.006});
         // Puxado para a frente da mão (e não atrás dela), para o cabo preto aparecer sobre a luva.
-        gripTopGeo.translate(0,0,-.30);
+        gripTopGeo.translate(0,0,-.52);
         add(gripTopGeo,handleMat,0,0,0);
-        const gripStripePts=[new T.Vector3(.22,-.18,-.235),new T.Vector3(.32,-.22,-.235),new T.Vector3(.40,-.31,-.235),new T.Vector3(.455,-.405,-.235)];
+        const gripStripePts=[new T.Vector3(.22,-.18,-.465),new T.Vector3(.32,-.22,-.465),new T.Vector3(.40,-.31,-.465),new T.Vector3(.455,-.405,-.465)];
         add(new T.TubeGeometry(new T.CatmullRomCurve3(gripStripePts),16,.009,7,false),greenMat,0,0,0);
             }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
