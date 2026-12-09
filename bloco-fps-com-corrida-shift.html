@@ -481,8 +481,8 @@ function fps(box){
     };
     const ku=e=>{keys[e.key.toLowerCase()]=false};
     const mm=e=>{if(document.pointerLockElement!==dom)return;const sm=(aim&&wi===4)?.3:1;yaw-=e.movementX*.0028*sm;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0028*sm))};
-    const md=e=>{if(active){if(e.button===2)aim=true;else{down=true;clk=8}}};
-    const mu=e=>{if(e.button===2)aim=false;else down=false};
+    const md=e=>{if(active){if(e.button===2){aim=true;if(wi===4)aimMark.style.setProperty('display','none','important')}else{down=true;clk=8}}};
+    const mu=e=>{if(e.button===2){aim=false;aimMark.style.setProperty('display','block','important')}else down=false};
     dom.oncontextmenu=e=>e.preventDefault();
     const wh=e=>{if(active&&!over)setWeapon((wi+(e.deltaY>0?1:4))%5)};
     const noLock=()=>{nolock=false;upd();toast('O navegador não capturou o mouse. Clique novamente na tela ou use as setas para virar.')};
@@ -626,7 +626,7 @@ function fps(box){
 
       const sn=aim&&wi===4&&!over;
       const fv=sn?18:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
-      sco.style.display=sn?'block':'none';aimMark.style.display=sn?'none':'block';gun.visible=!sn;
+      sco.style.display=sn?'block':'none';aimMark.style.setProperty('display',sn?'none':'block','important');gun.visible=!sn;
       cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       ren.render(sc,cam);requestAnimationFrame(loop);
     };
