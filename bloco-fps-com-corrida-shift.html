@@ -163,7 +163,7 @@ function fps(box){
       {n:'Pistola',semi:1,cd:16,dmg:2,pel:1,sp:0,mag:12,res:60,rl:60,col:0xffe08a},
       {n:'AK-47',cd:10,dmg:1,pel:1,sp:.02,mag:30,res:120,rl:90,col:0xffe08a},
       {n:'Escopeta',semi:1,cd:45,dmg:1,pel:8,sp:.14,mag:6,res:30,rl:110,col:0xffb347},
-      {n:'AWP',semi:1,cd:80,dmg:6,pel:1,sp:0,mag:5,res:20,rl:120,col:0x9be7ff}
+      {n:'Foice',melee:1,cd:28,dmg:5}
     ];
     const MZ=[-.45,-.3,-.4,-.62,-.7];
     let ammo=[];
@@ -278,15 +278,37 @@ function fps(box){
         rounded(.18,.035,.12,0,.12,-.21,accent,.014);glow(.10,.01,.07,0,.14,-.21);
         rounded(.055,.105,.15,-.13,-.005,-.12,mid,.012);rounded(.055,.105,.15,.13,-.005,-.12,mid,.012);
       }else if(i===4){
-        // Rifle de precisão: corpo longo, cano fino e luneta com lentes destacadas.
-        rounded(.17,.13,.78,0,.015,-.20,dark,.04);rounded(.14,.065,.53,0,.095,-.22,mid,.025);
-        rounded(.105,.18,.17,0,-.12,.12,dark,.025);rounded(.16,.045,.22,0,-.16,.25,mid,.018);
-        cyl(.022,.022,.62,0,.018,-.87,metal);cyl(.035,.035,.10,0,.018,-1.22,dark);
-        rounded(.19,.07,.23,0,.16,-.23,dark,.03);cyl(.064,.064,.24,0,.17,-.23,accent);cyl(.047,.047,.255,0,.17,-.23,light);
-        ring(.068,.012,0,.17,-.36,mid);sphere(.037,0,.17,-.365,0x9cecff,[1,1,.22]);
-        rounded(.18,.025,.18,0,.115,-.31,accent,.01);glow(.08,.009,.08,0,.133,-.31);
-        rounded(.11,.065,.15,0,-.025,.39,mid,.018);
-      }
+        // Quinta arma: foice em primeira pessoa, igual à ilustração aprovada.
+        const wood=new T.MeshBasicMaterial({color:0x75421f});
+        const grain=new T.MeshBasicMaterial({color:0xa66a35});
+        const darkMetal=new T.MeshBasicMaterial({color:0x34383e});
+        const silver=new T.MeshBasicMaterial({color:0xcbd0d6,side:T.DoubleSide});
+        const edge=new T.MeshBasicMaterial({color:0xf5f6f8,side:T.DoubleSide});
+        add(new T.BoxGeometry(.052,1.12,.052),wood,.205,-.30,-.16);
+        add(new T.BoxGeometry(.008,.94,.008),grain,.187,-.30,-.128);
+        add(new T.BoxGeometry(.008,.94,.008),grain,.222,-.30,-.128);
+        add(new T.BoxGeometry(.085,.105,.075),darkMetal,.205,.205,-.16);
+        const blade=new T.Shape();
+        blade.moveTo(.205,.245);
+        blade.quadraticCurveTo(.015,.34,-.205,.555);
+        blade.quadraticCurveTo(-.385,.705,-.505,.69);
+        blade.quadraticCurveTo(-.49,.49,-.345,.345);
+        blade.quadraticCurveTo(-.18,.19,.065,.17);
+        blade.quadraticCurveTo(.145,.19,.205,.245);
+        blade.closePath();
+        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.006,bevelThickness:.006,curveSegments:18});
+        bladeGeo.translate(0,0,-.19);
+        add(bladeGeo,silver,0,0,0);
+        const shine=new T.Shape();
+        shine.moveTo(.15,.245);
+        shine.quadraticCurveTo(-.02,.36,-.22,.55);
+        shine.quadraticCurveTo(-.39,.68,-.49,.675);
+        shine.quadraticCurveTo(-.31,.54,-.12,.36);
+        shine.quadraticCurveTo(.03,.25,.15,.245);
+        shine.closePath();
+        const shineGeo=new T.ShapeGeometry(shine,16);
+        shineGeo.translate(0,0,-.163);
+        add(shineGeo,edge,0,0,0);
       // Acabamento adicional: trilhos, parafusos, ranhuras e superfícies metálicas.
       const screw=(x,y,z)=>{const q=add(new T.CylinderGeometry(.009,.009,.006,12),matc(light,.24,.82),x,y,z,Math.PI/2,0,0);q.rotation.z=Math.PI/2};
       const slot=(x,y,z,len=.055)=>rounded(.009,.009,len,x,y,z,0x111923,.003);
@@ -294,7 +316,7 @@ function fps(box){
         // Guarda-mato e detalhes da pistola.
         add(new T.TorusGeometry(.052,.008,8,20,Math.PI),matc(metal,.3,.72),0,-.075,-.015,0,0,Math.PI);
         screw(-.078,.065,-.12);screw(.078,.065,-.12);slot(-.076,.025,-.18,.11);slot(.076,.025,-.18,.11);
-      }else if(i===2||i===3||i===4){
+      }else if(i===2||i===3){
         // Trilho superior e fixadores do conjunto principal.
         rounded(.045,.018,.38,0,.155,-.30,0x151c27,.008);
         for(let z=-.46;z<-.12;z+=.055)rounded(.052,.006,.012,0,.168,z,metal,.003);
@@ -663,7 +685,7 @@ function fps(box){
       gun.rotation.z=w0.melee?-kick*1.2:0;
       flash.visible=muz>0;if(muz>0)muz--;
 
-      const sn=aim&&wi===4&&!over;
+      const sn=false;
       const fv=sn?awpZoom:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
       sco.style.display=sn?'block':'none';aimMark.style.setProperty('display',sn?'none':'block','important');gun.visible=!sn;
       cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
