@@ -239,6 +239,19 @@ function fps(box){
         add(gripTopGeo,handleMat,0,0,0);
         const gripStripePts=[new T.Vector3(.22,-.18,-.465),new T.Vector3(.32,-.22,-.465),new T.Vector3(.40,-.31,-.465),new T.Vector3(.455,-.405,-.465)];
         add(new T.TubeGeometry(new T.CatmullRomCurve3(gripStripePts),16,.009,7,false),greenMat,0,0,0);
+        // Empunhadura preta extra em primeiro plano: fica à frente da luva na visão da câmera.
+        const visibleGrip=new T.Shape();
+        visibleGrip.moveTo(.12,-.28);
+        visibleGrip.quadraticCurveTo(.28,-.27,.43,-.39);
+        visibleGrip.quadraticCurveTo(.52,-.47,.48,-.55);
+        visibleGrip.quadraticCurveTo(.44,-.62,.37,-.57);
+        visibleGrip.quadraticCurveTo(.30,-.48,.18,-.43);
+        visibleGrip.quadraticCurveTo(.09,-.39,.12,-.28);
+        const visibleGripGeo=new T.ExtrudeGeometry(visibleGrip,{depth:.10,bevelEnabled:true,bevelSegments:3,bevelSize:.015,bevelThickness:.012});
+        visibleGripGeo.translate(0,0,-.62);
+        add(visibleGripGeo,handleMat,0,0,0);
+        const visibleStripe=[new T.Vector3(.15,-.32,-.505),new T.Vector3(.28,-.34,-.505),new T.Vector3(.41,-.43,-.505),new T.Vector3(.46,-.54,-.505)];
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(visibleStripe),20,.012,8,false),greenMat,0,0,0);
             }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
