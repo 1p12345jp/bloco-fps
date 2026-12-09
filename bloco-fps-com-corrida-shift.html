@@ -197,39 +197,41 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // Foice estilizada: cabo fino e lâmina crescente azul-turquesa.
-        const black=matc(0x090b10,.42,.28);
-        const steel=matc(0x08b9c8,.25,.72);
-        const bright=matc(0x55edf0,.2,.78);
-        // Haste fina e comprida, inclinada na mão.
-        rounded(.075,.48,.075,.205,-.355,-.155,0x090b10,.012).rotation.z=-.48;
-        // Lâmina em meia-lua, com ponta curva para dentro como uma foice.
-        const sickle=new T.Shape();
-        sickle.moveTo(.105,-.105);
-        sickle.quadraticCurveTo(-.02,.025,-.19,.245);
-        sickle.quadraticCurveTo(-.33,.425,-.465,.535);
-        sickle.quadraticCurveTo(-.425,.345,-.315,.205);
-        sickle.quadraticCurveTo(-.205,.075,-.045,.005);
-        sickle.quadraticCurveTo(-.205,.155,-.295,.315);
-        sickle.quadraticCurveTo(-.18,.205,-.075,.085);
-        sickle.quadraticCurveTo(.005,-.015,.105,-.105);
-        sickle.closePath();
-        const sickleGeo=new T.ExtrudeGeometry(sickle,{depth:.052,bevelEnabled:true,bevelSegments:2,bevelSize:.009,bevelThickness:.008,curveSegments:14});
-        sickleGeo.translate(0,0,-.19);
-        add(sickleGeo,steel,0,0,0);
+        // Foice clássica: cabo comprido de madeira e lâmina prateada curva na ponta.
+        const wood=matc(0x70421f,.82,.08);
+        const woodLight=matc(0x98602f,.76,.05);
+        const silver=matc(0xbfc8d2,.24,.82);
+        const silverEdge=matc(0xf0f4f7,.18,.9);
+        // Cabo longo, fino e reto, em madeira marrom.
+        rounded(.055,.78,.055,.205,-.245,-.16,0x70421f,.009);
+        // Filetes discretos de madeira acompanhando o cabo.
+        rounded(.009,.68,.009,.205,-.245,-.125,0x98602f,.003);
+        // Lâmina prateada curva presa na extremidade superior do cabo.
+        const blade=new T.Shape();
+        blade.moveTo(.015,.105);
+        blade.quadraticCurveTo(-.115,.20,-.245,.365);
+        blade.quadraticCurveTo(-.355,.505,-.455,.535);
+        blade.quadraticCurveTo(-.425,.405,-.335,.285);
+        blade.quadraticCurveTo(-.245,.17,-.105,.115);
+        blade.quadraticCurveTo(-.205,.245,-.295,.385);
+        blade.quadraticCurveTo(-.17,.275,-.075,.18);
+        blade.quadraticCurveTo(-.005,.12,.015,.105);
+        blade.closePath();
+        const geo=new T.ExtrudeGeometry(blade,{depth:.055,bevelEnabled:true,bevelSegments:3,bevelSize:.009,bevelThickness:.008,curveSegments:14});
+        geo.translate(0,0,-.19);
+        add(geo,silver,0,0,0);
         const shine=new T.Shape();
-        shine.moveTo(.075,-.075);
-        shine.quadraticCurveTo(-.075,.09,-.205,.265);
-        shine.lineTo(-.435,.51);
-        shine.quadraticCurveTo(-.30,.29,-.115,.095);
+        shine.moveTo(-.015,.13);
+        shine.quadraticCurveTo(-.15,.245,-.27,.40);
+        shine.lineTo(-.435,.52);
+        shine.quadraticCurveTo(-.32,.35,-.17,.205);
         shine.closePath();
         const shineGeo=new T.ShapeGeometry(shine,12);
-        shineGeo.translate(0,0,-.158);
-        add(shineGeo,bright,0,0,0);
-        // Cabo curto preto com ranhuras para a mão.
-        rounded(.16,.045,.10,.19,-.135,-.17,0x08090c,.008);
-        for(let j=0;j<4;j++) rounded(.085,.018,.105,.225,-.205-j*.052,-.155,0x252a32,.004);
-      }else if(i===1){
+        shineGeo.translate(0,0,-.155);
+        add(shineGeo,silverEdge,0,0,0);
+        // Encaixe escuro entre a madeira e a lâmina.
+        rounded(.09,.055,.085,.205,-.015,-.16,0x33383e,.006);
+      }      }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
         rounded(.105,.19,.14,0,-.12,.075,dark,.035);rounded(.09,.045,.12,0,-.225,.085,mid,.018);
