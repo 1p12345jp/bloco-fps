@@ -320,10 +320,10 @@ function fps(box){
         between([x+flip*.048,y+.005,z+.012],[x+flip*.075,y-.035,z-.045],.017,.013,skinLight);
       };
       if(i===0){
-        // Apenas um braço visível segurando a butterfly.
-        between([.50,-.58,.48],[.02,-.12,.13],.11,.078,sleeveMat);
-        between([.02,-.12,.13],[0,-.055,.015],.052,.042,skinMat);
-        makeHand(0,-.045,-.045,1);
+        // Braço vindo da direita e mão envolvendo o cabo direito da butterfly.
+        between([.50,-.58,.48],[.43,-.43,-.28],.11,.078,sleeveMat);
+        between([.43,-.43,-.28],[.36,-.34,-.59],.052,.042,skinMat);
+        makeHand(.35,-.34,-.66,1);
       }else if(i===1){
         // Pistola: os dois antebraços entram pelas laterais e as mãos se encontram no cabo.
         between([-.48,-.57,.48],[-.075,-.15,.16],.105,.075,sleeveMat);
