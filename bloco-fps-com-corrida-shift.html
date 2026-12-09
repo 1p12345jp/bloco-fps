@@ -197,25 +197,30 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // M9 simples: lâmina reta e pontuda, guarda transversal e cabo preto reto.
-        const black=matc(0x090b10,.28,.72);
-        const steel=matc(0x18dce5,.2,.7);
+        // M9 turquesa em diagonal, cabo preto reto e guarda transversal.
+        const black=matc(0x080a0e,.3,.62);
+        const steel=matc(0x18dce5,.2,.72);
         const blade=new T.Shape();
-        blade.moveTo(-.055,-.12);
-        blade.lineTo(.055,-.12);
-        blade.lineTo(.075,.30);
-        blade.lineTo(.025,.62);
-        blade.lineTo(-.045,.62);
-        blade.lineTo(-.075,.30);
+        blade.moveTo(-.025,-.10);
+        blade.quadraticCurveTo(-.12,.08,-.25,.34);
+        blade.lineTo(-.34,.56);
+        blade.lineTo(-.27,.48);
+        blade.quadraticCurveTo(-.08,.24,.065,-.055);
         blade.closePath();
-        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.007});
+        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.05,bevelEnabled:true,bevelSegments:2,bevelSize:.009,bevelThickness:.008});
         bladeGeo.translate(0,0,-.19);
         add(bladeGeo,steel,0,0,0);
-        // Guarda curta e cabo reto, alinhado com a lâmina.
-        rounded(.27,.045,.075,0,-.145,-.165,0x11151c,.012);
-        rounded(.105,.30,.09,0,-.315,-.165,0x090b10,.018);
-        for(let j=0;j<4;j++) rounded(.112,.018,.096,0,-.225-j*.062,-.165,0x252b35,.008);
-        rounded(.035,.035,.018,0,-.475,-.165,0x151a22,.01);
+        // Guarda preta na base da lâmina.
+        rounded(.29,.045,.075,.055,-.105,-.165,0x080a0e,.012);
+        // Cabo preto reto, inclinado para baixo à direita como na prévia.
+        const grip=new T.Shape();
+        grip.moveTo(.08,-.14);grip.lineTo(.18,-.19);grip.lineTo(.39,-.49);
+        grip.lineTo(.31,-.55);grip.lineTo(.02,-.22);grip.closePath();
+        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.095,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.01});
+        gripGeo.translate(0,0,-.205);
+        add(gripGeo,black,0,0,0);
+        // Ranhuras discretas no punho.
+        for(let j=0;j<4;j++) rounded(.115,.018,.105,.13+j*.058,-.245-j*.066,-.155,0x20242c,.006);
             }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
@@ -317,17 +322,17 @@ function fps(box){
         between([x+flip*.048,y+.005,z+.012],[x+flip*.075,y-.035,z-.045],.017,.013,skinLight);
       };
       if(i===0){
-        // Braço quadrado em tom de pele, com cotovelo em ângulo seco até o cabo.
-        const skinArm=new T.MeshStandardMaterial({color:0xc98f68,roughness:.86,metalness:0});
-        const blockSegment=(a,b,w,d)=>{
+        // Antebraço nu, geométrico e cor de pele, vindo do canto inferior direito.
+        const skinArm=new T.MeshStandardMaterial({color:0xd99b73,roughness:.88,metalness:0});
+        const armBox=(a,b,w,d)=>{
           const va=new T.Vector3(...a),vb=new T.Vector3(...b),dir=vb.clone().sub(va);
           const mesh=new T.Mesh(new T.BoxGeometry(w,dir.length(),d),skinArm);
           mesh.position.copy(va.add(vb).multiplyScalar(.5));
           mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
           mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);
         };
-        blockSegment([.48,-.48,.18],[.32,-.34,-.02],.17,.16);
-        blockSegment([.32,-.34,-.02],[.13,-.27,-.16],.145,.14);
+        // Um segmento largo e reto, alinhado com o cabo da M9.
+        armBox([.58,-.66,-.36],[.34,-.43,-.36],.19,.17);
             }else if(i===1){
         // Pistola: os dois antebraços entram pelas laterais e as mãos se encontram no cabo.
         between([-.48,-.57,.48],[-.075,-.15,.16],.105,.075,sleeveMat);
