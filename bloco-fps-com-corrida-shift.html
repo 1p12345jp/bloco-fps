@@ -197,37 +197,31 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // Cabo curvo de butterfly: duas placas próximas, unidas na articulação,
-        // com formato arredondado semelhante à referência enviada.
+        // Cabo único e curvo: uma peça contínua, não duas barras separadas.
         const handleMat=matc(0x171d27,.3,.62),greenMat=matc(0x00e879,.22,.48);
         const cyanMat=matc(0x16e6e8,.18,.72);
-        const makeGrip=(z,material)=>{
-          const s=new T.Shape();
-          s.moveTo(-.015,.015);
-          s.quadraticCurveTo(.18,-.015,.34,-.12);
-          s.quadraticCurveTo(.49,-.23,.57,-.40);
-          s.quadraticCurveTo(.60,-.48,.53,-.52);
-          s.quadraticCurveTo(.46,-.55,.42,-.47);
-          s.quadraticCurveTo(.34,-.31,.20,-.23);
-          s.quadraticCurveTo(.08,-.16,-.025,-.12);
-          s.quadraticCurveTo(-.075,-.07,-.015,.015);
-          const geo=new T.ExtrudeGeometry(s,{depth:.075,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.01});
-          geo.translate(0,0,z);
-          add(geo,material,0,0,0);
-        };
-        makeGrip(-.245,handleMat);
-        makeGrip(-.135,handleMat);
-        // Filetes verdes acompanhando a curva externa dos dois lados do cabo.
-        const gripLine=(z)=>{
-          const pts=[new T.Vector3(.045,-.025,z),new T.Vector3(.22,-.105,z),new T.Vector3(.38,-.22,z),new T.Vector3(.49,-.39,z)];
-          const curve=new T.CatmullRomCurve3(pts);
-          add(new T.TubeGeometry(curve,.22,.009,6,false),greenMat,0,0,0);
-        };
-        gripLine(-.15);gripLine(-.04);
-        // Pivô redondo no encontro da lâmina com o cabo.
-        sphere(.052,0,0,-.08,0x9aa9b8,[1,1,.55]);
-        sphere(.026,0,0,-.015,0x252d3a,[1,1,.55]);
-        // Lâmina turquesa saindo do pivô em diagonal para cima e à esquerda.
+        const grip=new T.Shape();
+        grip.moveTo(-.025,.025);
+        grip.quadraticCurveTo(.16,.015,.31,-.075);
+        grip.quadraticCurveTo(.48,-.17,.57,-.37);
+        grip.quadraticCurveTo(.61,-.47,.53,-.53);
+        grip.quadraticCurveTo(.46,-.57,.41,-.47);
+        grip.quadraticCurveTo(.33,-.30,.18,-.20);
+        grip.quadraticCurveTo(.07,-.13,-.035,-.105);
+        grip.quadraticCurveTo(-.085,-.055,-.025,.025);
+        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.19,bevelEnabled:true,bevelSegments:3,bevelSize:.014,bevelThickness:.012});
+        gripGeo.translate(0,0,-.20);
+        add(gripGeo,handleMat,0,0,0);
+        // Filete verde e acabamento embutido seguindo a mesma curva do cabo.
+        const edgePts=[new T.Vector3(.035,-.025,-.105),new T.Vector3(.20,-.105,-.105),new T.Vector3(.37,-.235,-.105),new T.Vector3(.49,-.415,-.105)];
+        const edgeCurve=new T.CatmullRomCurve3(edgePts);
+        add(new T.TubeGeometry(edgeCurve,24,.012,8,false),greenMat,0,0,0);
+        const innerPts=[new T.Vector3(.055,-.075,-.095),new T.Vector3(.21,-.15,-.095),new T.Vector3(.35,-.265,-.095),new T.Vector3(.45,-.415,-.095)];
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(innerPts),24,.006,6,false),matc(0x657184,.35,.65),0,0,0);
+        // Pivô metálico grande na união da lâmina e do cabo.
+        sphere(.055,0,0,-.085,0x9aa9b8,[1,1,.6]);
+        sphere(.027,0,0,-.015,0x252d3a,[1,1,.6]);
+        // Lâmina turquesa apontada para cima e à esquerda.
         const bladeShape=new T.Shape();
         bladeShape.moveTo(-.015,.015);
         bladeShape.quadraticCurveTo(-.20,.20,-.43,.55);
@@ -238,7 +232,7 @@ function fps(box){
         const bladeGeo=new T.ExtrudeGeometry(bladeShape,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.01,bevelThickness:.008});
         bladeGeo.translate(0,0,-.22);
         add(bladeGeo,cyanMat,0,0,0);
-        // Um braço e uma mão envolvendo a parte central do cabo curvo.
+        // Um braço e uma mão segurando diretamente a peça única do cabo.
             }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
@@ -340,10 +334,10 @@ function fps(box){
         between([x+flip*.048,y+.005,z+.012],[x+flip*.075,y-.035,z-.045],.017,.013,skinLight);
       };
       if(i===0){
-        // Mão segura o cabo curvo na metade inferior, sem cobrir a articulação.
-        between([.50,-.58,.48],[.38,-.43,-.20],.11,.078,sleeveMat);
-        between([.38,-.43,-.20],[.34,-.31,-.42],.052,.042,skinMat);
-        makeHand(.34,-.29,-.47,1);
+        // Mão envolve o meio do cabo curvo, no mesmo plano da empunhadura.
+        between([.50,-.58,.48],[.39,-.43,-.02],.11,.078,sleeveMat);
+        between([.39,-.43,-.02],[.31,-.28,-.12],.052,.042,skinMat);
+        makeHand(.30,-.25,-.16,1);
       }else if(i===1){
         // Pistola: os dois antebraços entram pelas laterais e as mãos se encontram no cabo.
         between([-.48,-.57,.48],[-.075,-.15,.16],.105,.075,sleeveMat);
