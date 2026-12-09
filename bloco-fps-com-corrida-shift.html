@@ -203,13 +203,14 @@ function fps(box){
         const cyanMat=matc(0x16e6e8,.18,.72);
         // Butterfly aberta como na referência: cabos atravessados na horizontal,
         // com frisos verdes e a lâmina reta apontada para cima (não dobrada).
-        add(new T.BoxGeometry(.62,.085,.095),handleMat,-.205,-.105,-.20,0,0,-.10);
-        add(new T.BoxGeometry(.62,.085,.095),handleMat,.205,-.105,-.20,0,0,.10);
-        add(new T.BoxGeometry(.53,.018,.018),greenMat,-.205,-.055,-.205,0,0,-.10);
-        add(new T.BoxGeometry(.53,.018,.018),greenMat,.205,-.055,-.205,0,0,.10);
-        // Pivôs visíveis na articulação central dos dois cabos.
-        sphere(.047,0,-.085,-.20,0x9aa9b8,[1,.8,.55]);
-        sphere(.047,.08,-.085,-.20,0x9aa9b8,[1,.8,.55]);
+        // Os dois cabos ficam juntos, paralelos e lado a lado, formando um único punho.
+        add(new T.BoxGeometry(.62,.085,.095),handleMat,-.052,-.105,-.20,0,0,-.025);
+        add(new T.BoxGeometry(.62,.085,.095),handleMat,.052,-.105,-.20,0,0,.025);
+        add(new T.BoxGeometry(.53,.018,.018),greenMat,-.052,-.055,-.205,0,0,-.025);
+        add(new T.BoxGeometry(.53,.018,.018),greenMat,.052,-.055,-.205,0,0,.025);
+        // Pivôs próximos, mostrando que os dois cabos pertencem à mesma faca.
+        sphere(.042,-.052,-.085,-.20,0x9aa9b8,[1,.8,.55]);
+        sphere(.042,.052,-.085,-.20,0x9aa9b8,[1,.8,.55]);
         // Lâmina turquesa em pé no plano da tela, com ponta alta e reta.
         const bladeShape=new T.Shape();
         bladeShape.moveTo(-.075,-.015);bladeShape.lineTo(.075,-.015);bladeShape.lineTo(.065,.48);bladeShape.lineTo(.018,.76);bladeShape.lineTo(-.045,.58);bladeShape.closePath();
