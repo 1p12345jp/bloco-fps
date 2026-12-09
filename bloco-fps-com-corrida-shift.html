@@ -197,30 +197,63 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // M9 turquesa em diagonal, cabo preto reto e guarda transversal.
-        const black=matc(0x080a0e,.3,.62);
-        const steel=matc(0x18dce5,.2,.72);
+        // M9 com lâmina recurvada, dentes no dorso e acabamento metálico sombreado.
+        const black=matc(0x080a0e,.27,.68);
+        const steel=matc(0x16cbd8,.24,.82);
+        const ridge=matc(0x72f2f0,.2,.78);
+        const darkSteel=matc(0x087d8b,.32,.72);
+        // Contorno da lâmina: fio curvo até a ponta e serrilhas no dorso, perto do cabo.
         const blade=new T.Shape();
-        blade.moveTo(-.025,-.10);
-        blade.quadraticCurveTo(-.12,.08,-.25,.34);
-        blade.lineTo(-.34,.56);
-        blade.lineTo(-.27,.48);
-        blade.quadraticCurveTo(-.08,.24,.065,-.055);
+        blade.moveTo(.005,-.105);
+        blade.quadraticCurveTo(-.13,.02,-.25,.28);
+        blade.quadraticCurveTo(-.34,.46,-.43,.59);
+        blade.quadraticCurveTo(-.39,.39,-.31,.20);
+        blade.lineTo(-.275,.225);
+        blade.lineTo(-.292,.17);
+        blade.lineTo(-.245,.19);
+        blade.lineTo(-.267,.135);
+        blade.lineTo(-.218,.155);
+        blade.lineTo(-.235,.10);
+        blade.lineTo(-.185,.12);
+        blade.lineTo(-.195,.065);
+        blade.quadraticCurveTo(-.095,-.045,.055,-.15);
         blade.closePath();
-        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.05,bevelEnabled:true,bevelSegments:2,bevelSize:.009,bevelThickness:.008});
+        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.052,bevelEnabled:true,bevelSegments:3,bevelSize:.012,bevelThickness:.01,curveSegments:10});
         bladeGeo.translate(0,0,-.19);
         add(bladeGeo,steel,0,0,0);
-        // Guarda preta na base da lâmina.
+        // Faceta central estreita para dar volume e reflexo ao metal.
+        const ridgeShape=new T.Shape();
+        ridgeShape.moveTo(-.015,-.105);
+        ridgeShape.quadraticCurveTo(-.15,.07,-.30,.34);
+        ridgeShape.lineTo(-.405,.555);
+        ridgeShape.quadraticCurveTo(-.31,.31,-.19,.105);
+        ridgeShape.closePath();
+        const ridgeGeo=new T.ShapeGeometry(ridgeShape,10);
+        ridgeGeo.translate(0,0,-.129);
+        add(ridgeGeo,ridge,0,0,0);
+        // Sombra escura sutil na lateral inferior da lâmina.
+        const shadowShape=new T.Shape();
+        shadowShape.moveTo(-.01,-.12);
+        shadowShape.quadraticCurveTo(-.14,.045,-.27,.29);
+        shadowShape.quadraticCurveTo(-.18,.12,-.075,-.085);
+        shadowShape.closePath();
+        const shadowGeo=new T.ShapeGeometry(shadowShape,8);
+        shadowGeo.translate(0,0,-.128);
+        add(shadowGeo,darkSteel,0,0,0);
+        // Guarda preta e cabo anatômico preto, com textura/rugosidade.
         rounded(.29,.045,.075,.055,-.105,-.165,0x080a0e,.012);
-        // Cabo preto reto, inclinado para baixo à direita como na prévia.
         const grip=new T.Shape();
-        grip.moveTo(.08,-.14);grip.lineTo(.18,-.19);grip.lineTo(.39,-.49);
-        grip.lineTo(.31,-.55);grip.lineTo(.02,-.22);grip.closePath();
-        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.095,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.01});
+        grip.moveTo(.08,-.14);grip.quadraticCurveTo(.15,-.17,.20,-.23);
+        grip.lineTo(.39,-.49);grip.quadraticCurveTo(.42,-.53,.37,-.56);
+        grip.lineTo(.31,-.55);grip.lineTo(.02,-.22);
+        grip.quadraticCurveTo(.015,-.17,.08,-.14);
+        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.105,bevelEnabled:true,bevelSegments:3,bevelSize:.014,bevelThickness:.012});
         gripGeo.translate(0,0,-.205);
         add(gripGeo,black,0,0,0);
-        // Ranhuras discretas no punho.
-        for(let j=0;j<4;j++) rounded(.115,.018,.105,.13+j*.058,-.245-j*.066,-.155,0x20242c,.006);
+        // Ranhuras escuras e parafusos discretos no cabo.
+        for(let j=0;j<4;j++) rounded(.105,.014,.112,.13+j*.058,-.245-j*.066,-.145,0x242a32,.005);
+        cyl(.012,.012,.012,.105,-.205,-.142,0x7c8794,10);
+        cyl(.012,.012,.012,.335,-.49,-.142,0x7c8794,10);
             }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
