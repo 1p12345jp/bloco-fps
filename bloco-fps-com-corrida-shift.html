@@ -66,8 +66,8 @@ function fps(box){
     fullBtn.addEventListener('click',async e=>{e.stopPropagation();try{if(!document.fullscreenElement)await $('fgame').requestFullscreen();else await document.exitFullscreen()}catch(err){fullBtn.textContent='Tela cheia indisponível'}});
     document.addEventListener('fullscreenchange',()=>{fullBtn.textContent=document.fullscreenElement?'⤢ Sair da tela cheia':'⛶ Tela cheia'});
     const sco=document.createElement('div');
-    sco.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 150px,#000 152px)';
-    sco.innerHTML='<div style="position:absolute;left:0;right:0;top:50%;height:1px;background:#000"></div><div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:#000"></div>';
+    sco.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 230px,#000 232px)';
+    sco.innerHTML='<div style="position:absolute;left:0;right:0;top:50%;height:2px;background:#000"></div><div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#000"></div>';
     $('fwrap').parentNode.appendChild(sco);
     const sc=new T.Scene();sc.background=new T.Color(0x87ceeb);sc.fog=new T.Fog(0x87ceeb,28,92);
     const cam=new T.PerspectiveCamera(75,W/H,.1,100);cam.rotation.order='YXZ';sc.add(cam);
