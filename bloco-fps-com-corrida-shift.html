@@ -40,7 +40,7 @@ function fps(box){
   +'<div id=fsl style=position:absolute;left:0;right:0;bottom:8px;color:#fff;font-size:12px;text-align:center;pointer-events:none></div>'
   +'<div id=fmsg style="position:absolute;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.5);pointer-events:auto;text-align:center;font-size:20px;padding:12px;cursor:pointer">Carregando...</div>'
   +'<div id=fwrap></div></div>'
-  +'<p>WASD move · Shift corre · Ctrl abaixa · Shift + Ctrl desliza · mouse mira · clique atira · espaço pula · R recarrega · 1-5 ou roda do mouse troca de arma · botão direito: mira da sniper · Esc solta o mouse · setas também giram a câmera</p>';
+  +'<p>WASD move · Shift corre · Ctrl abaixa · Shift + Ctrl desliza · mouse mira · clique atira · espaço pula · R recarrega · 1-5 troca de arma · botão direito: mira da sniper · rodinha ajusta zoom da AWP · Esc solta o mouse · setas também giram a câmera</p>';
   let run=true,cleanup=()=>{};
   const start=()=>{
     if(!run)return;
@@ -197,21 +197,26 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // Butterfly aberta e bem legível: dois cabos grandes ladeando a lâmina.
-        rounded(.075,.075,.52,-.125,.015,-.17,0x263449,.018);
-        rounded(.075,.075,.52,.125,.015,-.17,0x3d4b60,.018);
-        // Faixas metálicas coloridas e pivôs circulares nos dois cabos.
-        rounded(.079,.082,.10,-.125,.015,.045,accent,.012);
-        rounded(.079,.082,.10,.125,.015,.045,accent,.012);
-        cyl(.026,.026,.018,-.125,.058,.045,light,12);
-        cyl(.026,.026,.018,.125,.058,.045,light,12);
-        // Lâmina larga e pontuda, no centro e apontada para a frente.
+        // Butterfly aberta inspirada na referência: dois cabos pretos separados,
+        // com frisos verdes bem visíveis e lâmina azul-turquesa no centro.
+        const handleMat=matc(0x171d27,.3,.62),greenMat=matc(0x00e879,.22,.48);
+        const cyanMat=matc(0x16e6e8,.18,.72);
+        // Cabos paralelos e longos, deixando a lâmina claramente visível entre eles.
+        add(new T.BoxGeometry(.095,.085,.62),handleMat,-.19,.035,-.19,0,0,0);
+        add(new T.BoxGeometry(.095,.085,.62),handleMat,.19,.035,-.19,0,0,0);
+        add(new T.BoxGeometry(.018,.018,.52),greenMat,-.19,.083,-.20,0,0,0);
+        add(new T.BoxGeometry(.018,.018,.52),greenMat,.19,.083,-.20,0,0,0);
+        // Pivôs grandes e metálicos na base dos cabos.
+        cyl(.038,.038,.025,-.19,.09,.115,0x9aa9b8,16);
+        cyl(.038,.038,.025,.19,.09,.115,0x9aa9b8,16);
+        // Lâmina longa, pontuda e turquesa, saindo entre os dois cabos.
         const bladeShape=new T.Shape();
-        bladeShape.moveTo(-.075,0);bladeShape.lineTo(.075,0);bladeShape.lineTo(.065,.42);bladeShape.lineTo(0,.68);bladeShape.lineTo(-.065,.42);bladeShape.closePath();
-        const bladeGeo=new T.ExtrudeGeometry(bladeShape,{depth:.026,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.007});
-        bladeGeo.rotateX(-Math.PI/2);bladeGeo.translate(0,.025,-.015);
-        add(bladeGeo,matc(0xd9e5f2,.18,.88),0,0,0);
-        rounded(.30,.035,.055,0,-.018,-.18,accent,.012);
+        bladeShape.moveTo(-.105,0);bladeShape.lineTo(.105,0);bladeShape.lineTo(.085,.43);bladeShape.lineTo(0,.78);bladeShape.lineTo(-.085,.43);bladeShape.closePath();
+        const bladeGeo=new T.ExtrudeGeometry(bladeShape,{depth:.035,bevelEnabled:true,bevelSegments:2,bevelSize:.009,bevelThickness:.008});
+        bladeGeo.rotateX(-Math.PI/2);bladeGeo.translate(0,.055,-.015);
+        add(bladeGeo,cyanMat,0,0,0);
+        // Guarda e dobradiças unem visualmente os dois cabos.
+        add(new T.BoxGeometry(.46,.045,.075),greenMat,0,-.005,.105,0,0,0);
         // Um único braço segurando a butterfly.
       }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
@@ -499,7 +504,7 @@ function fps(box){
     const md=e=>{if(active){if(e.button===2){aim=true;if(wi===4)aimMark.style.setProperty('display','none','important')}else{down=true;clk=8}}};
     const mu=e=>{if(e.button===2){aim=false;aimMark.style.setProperty('display','block','important')}else down=false};
     dom.oncontextmenu=e=>e.preventDefault();
-    const wh=e=>{if(!active||over)return;if(aim&&wi===4){e.preventDefault();awpZoom=Math.max(5,Math.min(18,awpZoom+(e.deltaY>0?2:-2)))}else setWeapon((wi+(e.deltaY>0?1:4))%5)};
+    const wh=e=>{if(!active||over)return;if(aim&&wi===4){e.preventDefault();awpZoom=Math.max(5,Math.min(18,awpZoom+(e.deltaY>0?2:-2)))}};
     const noLock=()=>{nolock=false;upd();toast('O navegador não capturou o mouse. Clique novamente na tela ou use as setas para virar.')};
     const captureMouse=()=>{try{if(!dom.requestPointerLock){noLock();return}const p=dom.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(e){noLock()}};
     dom.onclick=()=>{if(!active&&!over)captureMouse()};
