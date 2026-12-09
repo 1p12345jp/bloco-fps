@@ -197,21 +197,21 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // Butterfly knife aberta: lâmina longa apontada para frente e dois cabos paralelos com pivôs visíveis.
-        rounded(.045,.035,.40,-.072,0,-.16,mid,.014);
-        rounded(.045,.035,.40,.072,0,-.16,metal,.014);
-        // Revestimento texturizado nos cabos e parafusos dos pivôs.
-        rounded(.047,.041,.22,-.072,-.003,-.24,dark,.012);
-        rounded(.047,.041,.22,.072,-.003,-.24,dark,.012);
-        sphere(.018,-.072,.025,.035,light,[1,1,.45]);
-        sphere(.018,.072,.025,.035,light,[1,1,.45]);
-        // Lâmina afilada, alinhada no eixo de profundidade para ficar claramente visível em primeira pessoa.
+        // Butterfly aberta e bem legível: dois cabos grandes ladeando a lâmina.
+        rounded(.075,.075,.52,-.125,.015,-.17,0x263449,.018);
+        rounded(.075,.075,.52,.125,.015,-.17,0x3d4b60,.018);
+        // Faixas metálicas coloridas e pivôs circulares nos dois cabos.
+        rounded(.079,.082,.10,-.125,.015,.045,accent,.012);
+        rounded(.079,.082,.10,.125,.015,.045,accent,.012);
+        cyl(.026,.026,.018,-.125,.058,.045,light,12);
+        cyl(.026,.026,.018,.125,.058,.045,light,12);
+        // Lâmina larga e pontuda, no centro e apontada para a frente.
         const bladeShape=new T.Shape();
-        bladeShape.moveTo(-.038,0);bladeShape.lineTo(.038,0);bladeShape.lineTo(.032,.38);bladeShape.lineTo(0,.58);bladeShape.lineTo(-.032,.38);bladeShape.closePath();
-        const bladeGeo=new T.ExtrudeGeometry(bladeShape,{depth:.022,bevelEnabled:true,bevelSegments:2,bevelSize:.006,bevelThickness:.006});
-        bladeGeo.rotateX(-Math.PI/2);bladeGeo.translate(0,.018,-.035);
-        add(bladeGeo,matc(light,.2,.82),0,0,0);
-        rounded(.19,.025,.045,0,-.012,-.19,accent,.01);
+        bladeShape.moveTo(-.075,0);bladeShape.lineTo(.075,0);bladeShape.lineTo(.065,.42);bladeShape.lineTo(0,.68);bladeShape.lineTo(-.065,.42);bladeShape.closePath();
+        const bladeGeo=new T.ExtrudeGeometry(bladeShape,{depth:.026,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.007});
+        bladeGeo.rotateX(-Math.PI/2);bladeGeo.translate(0,.025,-.015);
+        add(bladeGeo,matc(0xd9e5f2,.18,.88),0,0,0);
+        rounded(.30,.035,.055,0,-.018,-.18,accent,.012);
         // Um único braço segurando a butterfly.
       }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
@@ -340,7 +340,7 @@ function fps(box){
     };
     const flash=new T.Mesh(new T.BoxGeometry(.12,.12,.12),new T.MeshBasicMaterial({color:0xffe08a}));
 
-    let me,bots=[],gr=[],trs=[],fxs=[],kills=0,over=false,yaw=0,pitch=0,cd=0,down=false,clk=0,active=false,nolock=false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0;
+    let me,bots=[],gr=[],trs=[],fxs=[],kills=0,over=false,yaw=0,pitch=0,cd=0,down=false,clk=0,active=false,nolock=false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0,awpZoom=18;
     const keys={},ray=new T.Raycaster();
 
     const upd=()=>{active=document.pointerLockElement===dom;if(active)ever=true;msg.style.display=(over||!active)?'flex':'none';msg.textContent=over?'Você caiu! Onda '+wave+' · Abates: '+kills+' · aperte Enter':'Clique na tela para capturar o mouse. Se não funcionar, use as setas para virar.'};
@@ -499,7 +499,7 @@ function fps(box){
     const md=e=>{if(active){if(e.button===2){aim=true;if(wi===4)aimMark.style.setProperty('display','none','important')}else{down=true;clk=8}}};
     const mu=e=>{if(e.button===2){aim=false;aimMark.style.setProperty('display','block','important')}else down=false};
     dom.oncontextmenu=e=>e.preventDefault();
-    const wh=e=>{if(active&&!over)setWeapon((wi+(e.deltaY>0?1:4))%5)};
+    const wh=e=>{if(!active||over)return;if(aim&&wi===4){e.preventDefault();awpZoom=Math.max(5,Math.min(18,awpZoom+(e.deltaY>0?2:-2)))}else setWeapon((wi+(e.deltaY>0?1:4))%5)};
     const noLock=()=>{nolock=false;upd();toast('O navegador não capturou o mouse. Clique novamente na tela ou use as setas para virar.')};
     const captureMouse=()=>{try{if(!dom.requestPointerLock){noLock();return}const p=dom.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(e){noLock()}};
     dom.onclick=()=>{if(!active&&!over)captureMouse()};
@@ -640,7 +640,7 @@ function fps(box){
       flash.visible=muz>0;if(muz>0)muz--;
 
       const sn=aim&&wi===4&&!over;
-      const fv=sn?18:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
+      const fv=sn?awpZoom:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
       sco.style.display=sn?'block':'none';aimMark.style.setProperty('display',sn?'none':'block','important');gun.visible=!sn;
       cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       ren.render(sc,cam);requestAnimationFrame(loop);
