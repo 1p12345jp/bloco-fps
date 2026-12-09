@@ -66,7 +66,7 @@ function fps(box){
     fullBtn.addEventListener('click',async e=>{e.stopPropagation();try{if(!document.fullscreenElement)await $('fgame').requestFullscreen();else await document.exitFullscreen()}catch(err){fullBtn.textContent='Tela cheia indisponível'}});
     document.addEventListener('fullscreenchange',()=>{fullBtn.textContent=document.fullscreenElement?'⤢ Sair da tela cheia':'⛶ Tela cheia'});
     const sco=document.createElement('div');
-    sco.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 230px,#000 232px)';
+    sco.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 340px,#000 343px)';
     sco.innerHTML='<div style="position:absolute;left:0;right:0;top:50%;height:2px;background:#000"></div><div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#000"></div>';
     $('fwrap').parentNode.appendChild(sco);
     const sc=new T.Scene();sc.background=new T.Color(0x87ceeb);sc.fog=new T.Fog(0x87ceeb,28,92);
@@ -197,12 +197,16 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // Faca de energia com cabo ergonômico e lâmina facetada.
-        rounded(.105,.075,.28,0,0,.02,dark,.03);rounded(.075,.045,.12,0,-.015,.19,mid,.018);
-        const blade=new T.Mesh(new T.BufferGeometry(),matc(accent,.24,.55));
-        const sh=new T.Shape();sh.moveTo(-.035,0);sh.lineTo(.035,0);sh.lineTo(.025,.30);sh.lineTo(0,.43);sh.lineTo(-.025,.30);sh.closePath();
-        const geo=new T.ExtrudeGeometry(sh,{depth:.018,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.008});geo.translate(0,0,-.009);blade.geometry.dispose();blade.geometry=geo;blade.position.set(0,.025,-.48);g.add(blade);
-        rounded(.19,.035,.045,0,0,-.18,metal,.015);glow(.018,.012,.22,0,.05,-.42);
+        // Butterfly knife estilizada como item visual, com lâmina aberta e dois cabos laterais.
+        rounded(.055,.045,.29,-.045,0,.015,metal,.018);
+        rounded(.055,.045,.29,.045,0,.015,mid,.018);
+        rounded(.018,.018,.055,-.045,0,-.12,accent,.008);
+        rounded(.018,.018,.055,.045,0,-.12,accent,.008);
+        const bladeShape=new T.Shape();bladeShape.moveTo(-.035,0);bladeShape.lineTo(.035,0);bladeShape.lineTo(.026,.30);bladeShape.lineTo(0,.48);bladeShape.lineTo(-.026,.30);bladeShape.closePath();
+        const bladeGeo=new T.ExtrudeGeometry(bladeShape,{depth:.018,bevelEnabled:true,bevelSegments:2,bevelSize:.007,bevelThickness:.006});
+        bladeGeo.translate(0,0,-.009);add(bladeGeo,matc(light,.22,.72),0,.025,-.40);
+        rounded(.16,.025,.035,0,-.005,-.13,accent,.01);
+        // Um único braço segurando a butterfly.
       }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
@@ -303,7 +307,12 @@ function fps(box){
         }
         between([x+flip*.048,y+.005,z+.012],[x+flip*.075,y-.035,z-.045],.017,.013,skinLight);
       };
-      if(i===1){
+      if(i===0){
+        // Apenas um braço visível segurando a butterfly.
+        between([.50,-.58,.48],[.02,-.12,.13],.11,.078,sleeveMat);
+        between([.02,-.12,.13],[0,-.055,.015],.052,.042,skinMat);
+        makeHand(0,-.045,-.045,1);
+      }else if(i===1){
         // Pistola: os dois antebraços entram pelas laterais e as mãos se encontram no cabo.
         between([-.48,-.57,.48],[-.075,-.15,.16],.105,.075,sleeveMat);
         between([.48,-.57,.48],[.075,-.15,.16],.105,.075,sleeveMat);
