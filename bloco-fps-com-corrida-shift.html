@@ -223,6 +223,20 @@ function fps(box){
         bladeGeo.translate(0,0,-.15);
         add(bladeGeo,bladeMat,0,0,0);
         sphere(.045,-.035,-.09,-.035,0x9aa9b8,[1,1,.6]);
+        // Parte superior do cabo visível sobre a luva, indicando a pegada da mão.
+        const gripTop=new T.Shape();
+        gripTop.moveTo(.19,-.19);
+        gripTop.quadraticCurveTo(.29,-.22,.37,-.31);
+        gripTop.quadraticCurveTo(.42,-.37,.45,-.43);
+        gripTop.lineTo(.49,-.40);
+        gripTop.quadraticCurveTo(.45,-.29,.38,-.23);
+        gripTop.quadraticCurveTo(.29,-.16,.19,-.15);
+        gripTop.closePath();
+        const gripTopGeo=new T.ExtrudeGeometry(gripTop,{depth:.055,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.006});
+        gripTopGeo.translate(0,0,.035);
+        add(gripTopGeo,handleMat,0,0,0);
+        const gripStripePts=[new T.Vector3(.22,-.18,.095),new T.Vector3(.32,-.22,.095),new T.Vector3(.40,-.31,.095),new T.Vector3(.455,-.405,.095)];
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(gripStripePts),16,.009,7,false),greenMat,0,0,0);
             }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
