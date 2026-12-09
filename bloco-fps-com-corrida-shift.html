@@ -197,64 +197,66 @@ function fps(box){
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
       if(i===0){
-        // M9 com lâmina recurvada, dentes no dorso e acabamento metálico sombreado.
-        const black=matc(0x080a0e,.27,.68);
-        const steel=matc(0x16cbd8,.24,.82);
-        const ridge=matc(0x72f2f0,.2,.78);
-        const darkSteel=matc(0x087d8b,.32,.72);
-        // Contorno da lâmina: fio curvo até a ponta e serrilhas no dorso, perto do cabo.
+        // M9 baseada na referência: lâmina longa e estreita, ponta curva e serrilhas no dorso.
+        const black=matc(0x08090c,.34,.42);
+        const steel=matc(0x08aebe,.28,.72);
+        const edge=matc(0x35e4e8,.2,.78);
+        const darkSteel=matc(0x087b88,.34,.68);
         const blade=new T.Shape();
-        blade.moveTo(.005,-.105);
-        blade.quadraticCurveTo(-.13,.02,-.25,.28);
-        blade.quadraticCurveTo(-.34,.46,-.43,.59);
-        blade.quadraticCurveTo(-.39,.39,-.31,.20);
-        blade.lineTo(-.275,.225);
-        blade.lineTo(-.292,.17);
-        blade.lineTo(-.245,.19);
-        blade.lineTo(-.267,.135);
-        blade.lineTo(-.218,.155);
-        blade.lineTo(-.235,.10);
-        blade.lineTo(-.185,.12);
-        blade.lineTo(-.195,.065);
-        blade.quadraticCurveTo(-.095,-.045,.055,-.15);
+        blade.moveTo(.015,-.12);
+        blade.quadraticCurveTo(-.105,.045,-.205,.27);
+        blade.quadraticCurveTo(-.30,.47,-.405,.625);
+        blade.quadraticCurveTo(-.385,.43,-.30,.235);
+        blade.lineTo(-.275,.255);
+        blade.lineTo(-.292,.205);
+        blade.lineTo(-.248,.222);
+        blade.lineTo(-.266,.172);
+        blade.lineTo(-.222,.19);
+        blade.lineTo(-.239,.14);
+        blade.lineTo(-.195,.158);
+        blade.lineTo(-.211,.108);
+        blade.lineTo(-.165,.126);
+        blade.lineTo(-.18,.075);
+        blade.quadraticCurveTo(-.075,-.055,.075,-.16);
         blade.closePath();
-        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.052,bevelEnabled:true,bevelSegments:3,bevelSize:.012,bevelThickness:.01,curveSegments:10});
+        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.008,curveSegments:12});
         bladeGeo.translate(0,0,-.19);
         add(bladeGeo,steel,0,0,0);
-        // Faceta central estreita para dar volume e reflexo ao metal.
-        const ridgeShape=new T.Shape();
-        ridgeShape.moveTo(-.015,-.105);
-        ridgeShape.quadraticCurveTo(-.15,.07,-.30,.34);
-        ridgeShape.lineTo(-.405,.555);
-        ridgeShape.quadraticCurveTo(-.31,.31,-.19,.105);
-        ridgeShape.closePath();
-        const ridgeGeo=new T.ShapeGeometry(ridgeShape,10);
-        ridgeGeo.translate(0,0,-.129);
-        add(ridgeGeo,ridge,0,0,0);
-        // Sombra escura sutil na lateral inferior da lâmina.
-        const shadowShape=new T.Shape();
-        shadowShape.moveTo(-.01,-.12);
-        shadowShape.quadraticCurveTo(-.14,.045,-.27,.29);
-        shadowShape.quadraticCurveTo(-.18,.12,-.075,-.085);
-        shadowShape.closePath();
-        const shadowGeo=new T.ShapeGeometry(shadowShape,8);
-        shadowGeo.translate(0,0,-.128);
-        add(shadowGeo,darkSteel,0,0,0);
-        // Guarda preta e cabo anatômico preto, com textura/rugosidade.
-        rounded(.29,.045,.075,.055,-.105,-.165,0x080a0e,.012);
+        const edgeShape=new T.Shape();
+        edgeShape.moveTo(-.012,-.105);
+        edgeShape.quadraticCurveTo(-.13,.085,-.255,.315);
+        edgeShape.lineTo(-.386,.598);
+        edgeShape.quadraticCurveTo(-.285,.34,-.17,.125);
+        edgeShape.closePath();
+        const edgeGeo=new T.ShapeGeometry(edgeShape,12);
+        edgeGeo.translate(0,0,-.142);
+        add(edgeGeo,edge,0,0,0);
+        const shadeShape=new T.Shape();
+        shadeShape.moveTo(-.035,-.13);
+        shadeShape.quadraticCurveTo(-.13,.025,-.245,.245);
+        shadeShape.quadraticCurveTo(-.16,.10,-.065,-.07);
+        shadeShape.closePath();
+        const shadeGeo=new T.ShapeGeometry(shadeShape,8);
+        shadeGeo.translate(0,0,-.141);
+        add(shadeGeo,darkSteel,0,0,0);
+        // Guarda reta e cabo preto inclinado, com ranhuras largas bem visíveis.
+        rounded(.31,.045,.07,.055,-.115,-.165,0x08090c,.008);
         const grip=new T.Shape();
-        grip.moveTo(.08,-.14);grip.quadraticCurveTo(.15,-.17,.20,-.23);
-        grip.lineTo(.39,-.49);grip.quadraticCurveTo(.42,-.53,.37,-.56);
-        grip.lineTo(.31,-.55);grip.lineTo(.02,-.22);
-        grip.quadraticCurveTo(.015,-.17,.08,-.14);
-        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.105,bevelEnabled:true,bevelSegments:3,bevelSize:.014,bevelThickness:.012});
+        grip.moveTo(.075,-.145);
+        grip.lineTo(.16,-.19);
+        grip.lineTo(.385,-.49);
+        grip.quadraticCurveTo(.41,-.535,.37,-.565);
+        grip.lineTo(.305,-.55);
+        grip.lineTo(.015,-.22);
+        grip.closePath();
+        const gripGeo=new T.ExtrudeGeometry(grip,{depth:.095,bevelEnabled:true,bevelSegments:2,bevelSize:.01,bevelThickness:.01});
         gripGeo.translate(0,0,-.205);
         add(gripGeo,black,0,0,0);
-        // Ranhuras escuras e parafusos discretos no cabo.
-        for(let j=0;j<4;j++) rounded(.105,.014,.112,.13+j*.058,-.245-j*.066,-.145,0x242a32,.005);
-        cyl(.012,.012,.012,.105,-.205,-.142,0x7c8794,10);
-        cyl(.012,.012,.012,.335,-.49,-.142,0x7c8794,10);
-            }else if(i===1){
+        for(let j=0;j<5;j++){
+          const y=-.235-j*.059;
+          rounded(.105,.018,.108,.135+j*.052,y,-.145,0x20242a,.004);
+        }
+      }      }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
         rounded(.105,.19,.14,0,-.12,.075,dark,.035);rounded(.09,.045,.12,0,-.225,.085,mid,.018);
@@ -355,8 +357,8 @@ function fps(box){
         between([x+flip*.048,y+.005,z+.012],[x+flip*.075,y-.035,z-.045],.017,.013,skinLight);
       };
       if(i===0){
-        // Antebraço nu, geométrico e cor de pele, vindo do canto inferior direito.
-        const skinArm=new T.MeshStandardMaterial({color:0xd99b73,roughness:.88,metalness:0});
+        // Antebraço grande e quadrado, cor de pele, como na imagem de referência.
+        const skinArm=new T.MeshStandardMaterial({color:0xe6a071,roughness:.9,metalness:0});
         const armBox=(a,b,w,d)=>{
           const va=new T.Vector3(...a),vb=new T.Vector3(...b),dir=vb.clone().sub(va);
           const mesh=new T.Mesh(new T.BoxGeometry(w,dir.length(),d),skinArm);
@@ -364,9 +366,8 @@ function fps(box){
           mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
           mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);
         };
-        // Um segmento largo e reto, alinhado com o cabo da M9.
-        armBox([.58,-.66,-.36],[.34,-.43,-.36],.19,.17);
-            }else if(i===1){
+        armBox([.78,-.88,-.34],[.34,-.48,-.34],.34,.23);
+      }      }else if(i===1){
         // Pistola: os dois antebraços entram pelas laterais e as mãos se encontram no cabo.
         between([-.48,-.57,.48],[-.075,-.15,.16],.105,.075,sleeveMat);
         between([.48,-.57,.48],[.075,-.15,.16],.105,.075,sleeveMat);
