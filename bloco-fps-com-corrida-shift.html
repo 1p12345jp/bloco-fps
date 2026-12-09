@@ -336,10 +336,10 @@ function fps(box){
           mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
           mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);
         };
-        // Segmento do antebraço vindo do canto inferior direito.
-        blockSegment([.53,-.67,.34],[.34,-.49,-.02],.16,.16);
-        // Curva seca de 90 graus em direção ao punho e ao cabo preto.
-        blockSegment([.34,-.49,-.02],[.13,-.34,-.18],.14,.14);
+        // Braço vermelho quadrado dentro da área visível, vindo do canto inferior direito.
+        // Cotovelo em curva seca e punho alinhado diretamente ao cabo preto.
+        blockSegment([.48,-.48,.18],[.32,-.34,-.02],.17,.16);
+        blockSegment([.32,-.34,-.02],[.13,-.27,-.16],.145,.14);
             }else if(i===1){
         // Pistola: os dois antebraços entram pelas laterais e as mãos se encontram no cabo.
         between([-.48,-.57,.48],[-.075,-.15,.16],.105,.075,sleeveMat);
