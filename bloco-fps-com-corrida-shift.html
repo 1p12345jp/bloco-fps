@@ -229,7 +229,7 @@ function fps(box){
         // Cabo curto preto com ranhuras para a mão.
         rounded(.16,.045,.10,.19,-.135,-.17,0x08090c,.008);
         for(let j=0;j<4;j++) rounded(.085,.018,.105,.225,-.205-j*.052,-.155,0x252a32,.004);
-      }     }else if(i===1){
+      }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
         rounded(.105,.19,.14,0,-.12,.075,dark,.035);rounded(.09,.045,.12,0,-.225,.085,mid,.018);
@@ -340,7 +340,7 @@ function fps(box){
           mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);
         };
         armBox([.88,-.94,-.34],[.31,-.39,-.34],.30,.22);
-      }     }else if(i===1){
+      }else if(i===1){
         // Pistola: os dois antebraços entram pelas laterais e as mãos se encontram no cabo.
         between([-.48,-.57,.48],[-.075,-.15,.16],.105,.075,sleeveMat);
         between([.48,-.57,.48],[.075,-.15,.16],.105,.075,sleeveMat);
