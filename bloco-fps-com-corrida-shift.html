@@ -791,7 +791,7 @@ function fps(box,onlineMode=false){
     const captureMouse=()=>{try{if(!dom.requestPointerLock){noLock();return}const p=dom.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(e){noLock()}};
     dom.onclick=()=>{if(!active&&!over)captureMouse()};
     // A mensagem de derrota também funciona como botão de reinício em tela cheia.
-    msg.onclick=()=>{if(over){if(!onlineMode||performance.now()>=deathReadyAt){reset();if(!onlineMode)captureMouse()}}else if(!active)captureMouse()};
+    msg.onclick=(e)=>{if(over){if(onlineMode){if(e.target&&e.target.closest&&e.target.closest('button')){e.preventDefault();e.stopPropagation();reset();return}if(performance.now()>=deathReadyAt){reset()}}else{reset();captureMouse()}}else if(!active)captureMouse()};
     document.addEventListener('pointerlockerror',noLock);
     addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('mouseup',mu);
     document.addEventListener('mousemove',mm);document.addEventListener('mousedown',md);document.addEventListener('wheel',wh);document.addEventListener('pointerlockchange',upd);
