@@ -543,11 +543,14 @@ function fps(box,onlineMode=false){
       part(new T.BoxGeometry(.055,.06,.025),trim,.105,1.90,-.222);
       // Braço direito segura a empunhadura; esquerdo apoia a parte dianteira da arma.
       const limbBetween=(start,end,width,depth,material)=>{
-        const p1=new T.Vector3(...start),p2=new T.Vector3(...end),dir=p2.clone().sub(p1);
-        const mesh=new T.Mesh(new T.BoxGeometry(width,dir.length(),depth),material);
-        mesh.position.copy(p1.clone().add(p2).multiplyScalar(.5));
-        mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
-        group.add(mesh);return mesh;
+        const mesh=new T.Mesh(new T.BoxGeometry(width,1,depth),material);
+        const setEnds=(a,b)=>{
+          const p1=new T.Vector3(...a),p2=new T.Vector3(...b),dir=p2.clone().sub(p1);
+          mesh.position.copy(p1.clone().add(p2).multiplyScalar(.5));
+          mesh.scale.y=dir.length();
+          mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
+        };
+        group.add(mesh);setEnds(start,end);mesh.userData.setEnds=setEnds;return mesh;
       };
       // Braço direito (empunhadura).
       limbBetween([.34,1.48,0],[.30,1.18,-.18],.25,.25,sleeve);
@@ -557,8 +560,8 @@ function fps(box,onlineMode=false){
       // Braço esquerdo (apoio sob a parte dianteira).
       limbBetween([-.34,1.48,0],[-.30,1.18,-.18],.25,.25,sleeve);
       part(new T.SphereGeometry(.12,10,8),sleeve,-.30,1.18,-.18);
-      limbBetween([-.30,1.18,-.18],[-.12,1.02,-.72],.17,.18,sleeve);
-      part(new T.BoxGeometry(.15,.13,.16),skin,-.12,1.02,-.72);
+      const leftForearm=limbBetween([-.30,1.18,-.18],[-.12,1.02,-.72],.17,.18,sleeve);
+      const leftHand=part(new T.BoxGeometry(.15,.13,.16),skin,-.12,1.02,-.72);
       // Arma própria de terceira pessoa: silhueta e cor variam conforme a arma equipada.
       const remoteGun=new T.Group();
       remoteGun.position.set(0,1.02,-.48);
@@ -568,6 +571,10 @@ function fps(box,onlineMode=false){
       const equipRemoteWeapon=index=>{
         while(remoteGun.children.length)remoteGun.remove(remoteGun.children[0]);
         index=Number.isInteger(index)&&index>=0&&index<WP.length?index:1;
+        // Pistola: as duas mãos ficam juntas na empunhadura; armas longas usam a mão esquerda como apoio.
+        const leftTarget=index===1?[-.035,.94,-.43]:[-.12,1.02,-.72];
+        leftForearm.userData.setEnds([-.30,1.18,-.18],leftTarget);
+        leftHand.position.set(...leftTarget);
         const darkMat=new T.MeshStandardMaterial({color:0x202735,metalness:.42,roughness:.48});
         const metalMat=new T.MeshStandardMaterial({color:0x737f91,metalness:.72,roughness:.28});
         const accentMat=new T.MeshStandardMaterial({color:accentColors[index],metalness:.48,roughness:.34});
