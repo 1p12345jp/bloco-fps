@@ -159,7 +159,7 @@ function fps(box){
     const botBlocked=(x,z)=>blocked(x,z);
 
     const WP=[
-      {n:'Foice',melee:1,cd:28,dmg:5},
+      {n:'M9 Bayonet',melee:1,cd:28,dmg:5},
       {n:'Pistola',semi:1,cd:16,dmg:2,pel:1,sp:0,mag:12,res:60,rl:60,col:0xffe08a},
       {n:'AK-47',cd:10,dmg:1,pel:1,sp:.02,mag:30,res:120,rl:90,col:0xffe08a},
       {n:'Escopeta',semi:1,cd:45,dmg:1,pel:8,sp:.14,mag:6,res:30,rl:110,col:0xffb347},
@@ -196,8 +196,66 @@ function fps(box){
       };
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
+      }else if(i===0){
+        // M9 Bayonet em primeira pessoa: lâmina longa azul-turquesa e dorso serrilhado.
+        const steel=new T.MeshStandardMaterial({color:0x42cbd2,metalness:.82,roughness:.23});
+        const edge=new T.MeshStandardMaterial({color:0xd8ffff,metalness:.9,roughness:.16});
+        const dark=new T.MeshStandardMaterial({color:0x171d27,metalness:.35,roughness:.62});
+        const grip=new T.MeshStandardMaterial({color:0x252d39,metalness:.18,roughness:.78});
+        const guard=new T.MeshStandardMaterial({color:0x8795a5,metalness:.82,roughness:.25});
+        // Cabo preto texturizado e pomo.
+        add(new T.BoxGeometry(.105,.31,.105),grip,.19,-.34,-.17,.12,0,0);
+        add(new T.BoxGeometry(.112,.035,.115),dark,.19,-.51,-.17);
+        for(let k=0;k<5;k++) add(new T.BoxGeometry(.112,.012,.112),dark,.19,-.45+k*.052,-.17,.12,0,0);
+        // Guarda metálica entre cabo e lâmina.
+        add(new T.BoxGeometry(.23,.045,.075),guard,.19,-.155,-.17);
+        // Silhueta angular da lâmina M9.
+        const blade=new T.Shape();
+        blade.moveTo(.14,-.13);blade.lineTo(.245,-.075);blade.lineTo(.39,.015);
+        blade.lineTo(.48,.22);blade.lineTo(.40,.39);blade.lineTo(.28,.55);
+        blade.lineTo(.18,.62);blade.lineTo(.12,.53);blade.lineTo(.19,.36);
+        blade.lineTo(.12,.17);blade.closePath();
+        const geo=new T.ExtrudeGeometry(blade,{depth:.055,bevelEnabled:true,bevelSegments:2,bevelSize:.009,bevelThickness:.008,curveSegments:2});
+        geo.translate(0,0,-.198);add(geo,steel,0,0,0);
+        // Fio claro e serrilhas visíveis no dorso.
+        const spine=new T.Shape();
+        spine.moveTo(.18,.02);spine.lineTo(.245,.09);spine.lineTo(.31,.16);spine.lineTo(.255,.22);
+        spine.lineTo(.33,.28);spine.lineTo(.275,.34);spine.lineTo(.35,.40);spine.lineTo(.29,.47);
+        spine.lineTo(.40,.55);spine.lineTo(.18,.60);spine.lineTo(.12,.53);spine.lineTo(.19,.36);spine.closePath();
+        const sg=new T.ShapeGeometry(spine,2);sg.translate(0,0,-.165);add(sg,edge,0,0,0);
+        add(new T.BoxGeometry(.012,.43,.008),edge,.355,.24,-.132,0,0,-.12);
       }else if(i===4){
-        // Quinta arma: foice em primeira pessoa, igual à ilustração aprovada.
+        // Modelo antigo da foice mantido no slot cinco.
+        const wood=new T.MeshBasicMaterial({color:0x75421f});
+        const grain=new T.MeshBasicMaterial({color:0xa66a35});
+        const darkMetal=new T.MeshBasicMaterial({color:0x34383e});
+        const silver=new T.MeshBasicMaterial({color:0xcbd0d6,side:T.DoubleSide});
+        const edge=new T.MeshBasicMaterial({color:0xf5f6f8,side:T.DoubleSide});
+        add(new T.BoxGeometry(.052,1.12,.052),wood,.205,-.30,-.16);
+        add(new T.BoxGeometry(.008,.94,.008),grain,.187,-.30,-.128);
+        add(new T.BoxGeometry(.008,.94,.008),grain,.222,-.30,-.128);
+        add(new T.BoxGeometry(.085,.105,.075),darkMetal,.205,.205,-.16);
+        const blade=new T.Shape();
+        blade.moveTo(.205,.245);
+        blade.quadraticCurveTo(.015,.34,-.205,.555);
+        blade.quadraticCurveTo(-.385,.705,-.505,.69);
+        blade.quadraticCurveTo(-.49,.49,-.345,.345);
+        blade.quadraticCurveTo(-.18,.19,.065,.17);
+        blade.quadraticCurveTo(.145,.19,.205,.245);
+        blade.closePath();
+        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.006,bevelThickness:.006,curveSegments:18});
+        bladeGeo.translate(0,0,-.19);
+        add(bladeGeo,silver,0,0,0);
+        const shine=new T.Shape();
+        shine.moveTo(.15,.245);
+        shine.quadraticCurveTo(-.02,.36,-.22,.55);
+        shine.quadraticCurveTo(-.39,.68,-.49,.675);
+        shine.quadraticCurveTo(-.31,.54,-.12,.36);
+        shine.quadraticCurveTo(.03,.25,.15,.245);
+        shine.closePath();
+        const shineGeo=new T.ShapeGeometry(shine,16);
+        shineGeo.translate(0,0,-.163);
+        add(shineGeo,edge,0,0,0);
         const wood=new T.MeshBasicMaterial({color:0x75421f});
         const grain=new T.MeshBasicMaterial({color:0xa66a35});
         const darkMetal=new T.MeshBasicMaterial({color:0x34383e});
