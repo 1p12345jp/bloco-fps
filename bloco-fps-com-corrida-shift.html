@@ -429,13 +429,22 @@ function fps(box,onlineMode=false){
       // Olhos e detalhes frontais do rosto.
       part(new T.BoxGeometry(.055,.06,.025),trim,-.105,1.90,-.222);
       part(new T.BoxGeometry(.055,.06,.025),trim,.105,1.90,-.222);
-      // Braços dobrados para a frente, com as mãos apoiadas na arma.
+      // Braços do personagem remoto: cotovelos junto ao tronco e mãos na empunhadura.
+      const limbBetween=(start,end,width,depth,material)=>{
+        const p1=new T.Vector3(...start),p2=new T.Vector3(...end),dir=p2.clone().sub(p1);
+        const mesh=new T.Mesh(new T.BoxGeometry(width,dir.length(),depth),material);
+        mesh.position.copy(p1.clone().add(p2).multiplyScalar(.5));
+        mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
+        group.add(mesh);return mesh;
+      };
       for(const side of [-1,1]){
-        const upper=part(new T.BoxGeometry(.24,.42,.25),sleeve,side*.43,1.39,-.015);
-        upper.rotation.x=-.32;upper.rotation.z=-side*.18;
-        const fore=part(new T.BoxGeometry(.19,.38,.20),sleeve,side*.25,1.15,-.32);
-        fore.rotation.x=-.62;fore.rotation.z=side*.06;
-        part(new T.BoxGeometry(.15,.14,.16),skin,side*.12,1.03,-.51);
+        const shoulder=[side*.39,1.48,-.005];
+        const elbow=[side*.32,1.20,-.22];
+        const wrist=[side*.12,1.04,-.46];
+        limbBetween(shoulder,elbow,.25,.25,sleeve);
+        part(new T.SphereGeometry(.12,10,8),sleeve,elbow[0],elbow[1],elbow[2]);
+        limbBetween(elbow,wrist,.17,.18,sleeve);
+        part(new T.BoxGeometry(.14,.13,.16),skin,wrist[0],wrist[1],wrist[2]);
       }
       // Arma própria de terceira pessoa: silhueta e cor variam conforme a arma equipada.
       const remoteGun=new T.Group();
