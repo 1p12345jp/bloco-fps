@@ -556,7 +556,7 @@ function fps(box,onlineMode=false){
       me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
       $('fhp').textContent=100;$('fkl').textContent=0;
-      setWeapon(1);if(!onlineMode)startWave();upd();
+      setWeapon(1);if(onlineMode){bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0'}else startWave();upd();
     };
 
     const kd=e=>{
@@ -620,6 +620,7 @@ function fps(box,onlineMode=false){
         if(clk>0)clk--;
         if((WP[wi].semi?clk>0:down)&&cd<=0&&rt<=0){fire();clk=0}
 
+        if(!onlineMode){
         const bsp=Math.min(.05+wave*.004,.09),bcd=Math.max(35,90-wave*5),acc=Math.min(.35+wave*.03,.6);
         bots.forEach(b=>{
           const dx=me.x-b.x,dz=me.z-b.z,d=Math.hypot(dx,dz)||1;
@@ -702,6 +703,7 @@ function fps(box,onlineMode=false){
           ammo.forEach((a,i)=>{if(WP[i].res)a.r+=Math.ceil(WP[i].res/2)});hud();
         }
         if(!onlineMode&&next>0){next--;if(next===0)startWave()}
+        }
         if(me.hp<=0){over=true;upd()}
       }
 
