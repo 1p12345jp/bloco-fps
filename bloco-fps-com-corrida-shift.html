@@ -758,7 +758,7 @@ function fps(box,onlineMode=false){
     const reset=()=>{
       bots.forEach(b=>sc.remove(b.m));bots=[];remotePlayers.forEach(p=>sc.remove(p.group));remotePlayers.clear();gr.forEach(g=>sc.remove(g.m));
       trs.forEach(t=>sc.remove(t.m));trs=[];fxs.forEach(f=>sc.remove(f.m));fxs=[];
-      me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
+      me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;deathReadyAt=0;msg.dataset.deathState="";wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
       $('fhp').textContent=100;$('fkl').textContent=0;
       setWeapon(1);if(onlineMode){loadMap(0);curMap=0;me.x=0;me.z=25;bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0'}else startWave();upd();
