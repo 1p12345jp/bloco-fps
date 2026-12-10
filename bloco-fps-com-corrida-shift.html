@@ -624,7 +624,7 @@ function fps(box,onlineMode=false){
     remotePlayerFactory=(id,name)=>remotePlayers.get(id)||makeRemotePlayer(id,name);
     remotePlayerRemover=id=>{const p=remotePlayers.get(id);if(p){sc.remove(p.group);remotePlayers.delete(id)}};
     const damage=n=>{me.hp-=n;dm=6;$('fhp').textContent=Math.max(0,me.hp)};
-    onlineDamageHandler=n=>{if(!onlineMode||over)return;me.hp=Math.max(0,me.hp-n);dm=8;$('fhp').textContent=me.hp;if(me.hp<=0){over=true;msg.textContent='VOCÊ FOI ELIMINADO · ENTER PARA VOLTAR';upd()}};
+    onlineDamageHandler=n=>{if(!onlineMode||over)return;me.hp=Math.max(0,me.hp-n);dm=8;$('fhp').textContent=me.hp;if(me.hp<=0){over=true;msg.textContent='';msg.style.display='none';setTimeout(()=>{if(run&&onlineMode)reset()},1500)}};
     const hurt=(obj,d)=>{
       let o=obj;while(o.parent&&o.parent!==sc)o=o.parent;
       const b=bots.find(q=>q.m===o);if(b){b.hp-=(obj.userData.head?d*2:d);b.fl=4;hm=6}
