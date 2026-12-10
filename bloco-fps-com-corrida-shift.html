@@ -504,7 +504,7 @@ function fps(box,onlineMode=false){
     let me,bots=[],gr=[],trs=[],fxs=[],remotePlayers=new Map(),netSendAt=0,kills=0,over=false,yaw=0,pitch=0,cd=0,down=false,clk=0,active=false,nolock=false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0,awpZoom=10;
     const keys={},ray=new T.Raycaster();
 
-    const upd=()=>{active=document.pointerLockElement===dom;if(active)ever=true;if(onlineMode&&over){msg.style.display='none';msg.textContent='';return}msg.style.display=(over||!active)?'flex':'none';msg.textContent=over?'Você caiu! Onda '+wave+' · Abates: '+kills+' · aperte Enter':'Clique na tela para capturar o mouse. Se não funcionar, use as setas para virar.'};
+    const upd=()=>{active=document.pointerLockElement===dom;if(active)ever=true;if(onlineMode&&over){msg.style.display='flex';msg.textContent='VOCÊ MORREU';msg.style.color='#ff3030';msg.style.fontSize='38px';msg.style.fontWeight='900';msg.style.textShadow='0 2px 8px #000';msg.style.background='rgba(0,0,0,.42)';return}msg.style.display=(over||!active)?'flex':'none';msg.style.color='#fff';msg.style.fontSize='20px';msg.style.fontWeight='700';msg.style.background='rgba(0,0,0,.5)';msg.textContent=over?'Você caiu! Onda '+wave+' · Abates: '+kills+' · aperte Enter':'Clique na tela para capturar o mouse. Se não funcionar, use as setas para virar.'};
     const hud=()=>{
       const a=ammo[wi],w=WP[wi];
       $('fam').textContent=w.n+(w.melee?'':' · '+(rt>0?'recarregando...':a.m+' / '+a.r));
