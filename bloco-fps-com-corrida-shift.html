@@ -421,6 +421,7 @@ function fps(box){
       remotePlayers.set(id,item);return item;
     };
     remotePlayerFactory=(id,name)=>remotePlayers.get(id)||makeRemotePlayer(id,name);
+    remotePlayerRemover=id=>{const p=remotePlayers.get(id);if(p){sc.remove(p.group);remotePlayers.delete(id)}};
     const damage=n=>{me.hp-=n;dm=6;$('fhp').textContent=Math.max(0,me.hp)};
     const hurt=(obj,d)=>{
       let o=obj;while(o.parent&&o.parent!==sc)o=o.parent;
@@ -537,7 +538,7 @@ function fps(box){
       $('fwv').textContent=wave;grace=150;toast('Onda '+wave+' · '+MAPS[mi].n);
     };
     const reset=()=>{
-      bots.forEach(b=>sc.remove(b.m));bots=[];remotePlayers.forEach(p=>sc.remove(p.group));remotePlayers.clear();remotePlayerFactory=null;gr.forEach(g=>sc.remove(g.m));
+      bots.forEach(b=>sc.remove(b.m));bots=[];remotePlayers.forEach(p=>sc.remove(p.group));remotePlayers.clear();gr.forEach(g=>sc.remove(g.m));
       trs.forEach(t=>sc.remove(t.m));trs=[];fxs.forEach(f=>sc.remove(f.m));fxs=[];
       me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
@@ -739,6 +740,7 @@ function fps(box){
 
 let gameCleanup=null;
 let netSocket=null, netRoom=null, netMode=null, netConnecting=false, netPlayerId=null, remotePlayerFactory=null;
+let remotePlayerRemover=null;
 const SERVER_URL="wss://bloco-fps-multiplayer.onrender.com";
 function netStatus(message,color="#ffd27a"){
   $("multiNotice").textContent=message;
@@ -790,6 +792,7 @@ function connectRoom(action, code=""){
       $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
     }else if(msg.type==="player_left"&&netRoom){
       netRoom.players=netRoom.players.filter(p=>p.id!==msg.playerId);
+      if(remotePlayerRemover)remotePlayerRemover(msg.playerId);
       $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
     }
   });
