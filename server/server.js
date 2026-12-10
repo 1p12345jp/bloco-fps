@@ -75,6 +75,12 @@ function joinRoom(ws, code, isPrivate = true) {
     hostId: room.hostId,
     players: [...room.players].map(p => ({ id: p.playerId, name: p.playerName }))
   });
+  // Envia imediatamente os estados mais recentes dos jogadores que já estavam na sala.
+  for (const player of room.players) {
+    if (player !== ws && player.lastState) {
+      send(ws, "game_event", { playerId: player.playerId, event: "state", data: player.lastState });
+    }
+  }
   for (const player of room.players) {
     if (player !== ws) send(player, "player_joined", { player: { id: ws.playerId, name: ws.playerName } });
   }
@@ -135,6 +141,11 @@ wss.on("connection", ws => {
       const room = rooms.get(ws.roomCode);
       if (!room || !room.players.has(ws)) return;
       if (typeof msg.event !== "string" || msg.event.length > 32) return;
+      if (msg.event === "state") {
+        const d = msg.data;
+        if (!d || ![d.x, d.y, d.z, d.yaw, d.pitch].every(Number.isFinite)) return;
+        ws.lastState = { x: d.x, y: d.y, z: d.z, yaw: d.yaw, pitch: d.pitch, wi: Number.isInteger(d.wi) ? d.wi : 1, reloading: !!d.reloading };
+      }
       const payload = JSON.stringify({
         type: "game_event",
         playerId: ws.playerId,
