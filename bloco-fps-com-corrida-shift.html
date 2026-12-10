@@ -13,7 +13,7 @@ h1{margin:0;font-size:clamp(28px,5vw,42px);color:#36a3ff;text-shadow:0 0 20px #0
 header p{margin:6px 0;color:#a9bad4}
 main{padding:12px}
 #box{display:inline-block;max-width:100%;background:#101a2b;border:1px solid #28466c;border-radius:14px;padding:10px;box-shadow:0 12px 45px #0008}
-#box canvas{max-width:100%;height:auto}
+#box canvas{max-width:100%;height:auto;filter:saturate(1.35) contrast(1.06)}
 #fgame:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
 #fgame:fullscreen #fwrap{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important}
 #fgame:fullscreen canvas{display:block!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important}
@@ -99,9 +99,9 @@ function fps(box){
       const t=b.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(Math.max(w,d)/2)),Math.max(1,Math.round(h/2)));
       return new T.MeshStandardMaterial({map:t,roughness:.88,metalness:.02});
     };
-    const FC=['#102b18','#d2ad66','#262a45'];
+    const FC=['#0e5a1c','#f0b43c','#2a2f6e'];
     const mkFloor=i=>tex(64,64,(x,w,h)=>{
-      x.fillStyle=i===0?'#286b32':FC[i];x.fillRect(0,0,w,h);
+      x.fillStyle=i===0?'#0e5a1c':FC[i];x.fillRect(0,0,w,h);
       if(i!==0){
         for(let k=0;k<400;k++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.14)':'rgba(255,255,255,.12)';x.fillRect(Math.random()*w|0,Math.random()*h|0,2,2)}
         if(i===1){x.strokeStyle='rgba(120,90,40,.25)';x.beginPath();for(let y=8;y<h;y+=16){x.moveTo(0,y);x.quadraticCurveTo(w/2,y+5,w,y)}x.stroke()}
@@ -112,9 +112,9 @@ function fps(box){
     const vestTex=tex(32,32,(x,w,h)=>{x.fillStyle='#d9455f';x.fillRect(0,0,w,h);x.fillStyle='#8f2a3d';x.fillRect(14,0,4,h);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(2,6,10,8);x.fillRect(20,6,10,8);x.fillStyle='#2b2b33';x.fillRect(0,24,w,5);x.fillStyle='#e8c95a';x.fillRect(14,24,4,5)});
     let boxes=[],wm=[];
     const MAPS=[
-      {n:'Campo',fl:0x102b18,sky:0x87ceeb,bx:[[-10,-8,6,1.8,2,0x101a36],[10,-8,2,2.2,6,0x21143f],[0,0,4,1.6,4,0x171d43]]},
-      {n:'Deserto',fl:0xd9b46a,sky:0xf2c88a,bx:[[-8,-5,3,5,3,0xc08a4a],[8,-5,3,5,3,0xc08a4a],[0,-14,10,2,2,0xa8753a],[-18,5,2,4,10,0xa8753a],[18,5,2,4,10,0xa8753a],[0,5,3,3,3,0xc08a4a],[-6,15,4,2,2,0xa8753a],[6,15,4,2,2,0xa8753a]]},
-      {n:'Noite',fl:0x2b2f4a,sky:0x0b0d1f,bx:[[-14,-10,4,4,4,0x7c5cff],[14,-10,4,4,4,0x22d3ee],[0,-4,12,1.5,2,0xff5c7c],[-8,8,2,4,8,0x7c5cff],[8,8,2,4,8,0x22d3ee],[0,-20,6,3,3,0xff5c7c],[-22,0,3,4,3,0x7c5cff],[22,0,3,4,3,0x22d3ee]]}
+      {n:'Campo',fl:0x0e5a1c,sky:0x3fb4ff,bx:[[-10,-8,6,1.8,2,0x101a36],[10,-8,2,2.2,6,0x21143f],[0,0,4,1.6,4,0x171d43]]},
+      {n:'Deserto',fl:0xf0b43c,sky:0xffc15e,bx:[[-8,-5,3,5,3,0xc08a4a],[8,-5,3,5,3,0xc08a4a],[0,-14,10,2,2,0xa8753a],[-18,5,2,4,10,0xa8753a],[18,5,2,4,10,0xa8753a],[0,5,3,3,3,0xc08a4a],[-6,15,4,2,2,0xa8753a],[6,15,4,2,2,0xa8753a]]},
+      {n:'Noite',fl:0x2a2f6e,sky:0x080a2e,bx:[[-14,-10,4,4,4,0x7c5cff],[14,-10,4,4,4,0x22d3ee],[0,-4,12,1.5,2,0xff5c7c],[-8,8,2,4,8,0x7c5cff],[8,8,2,4,8,0x22d3ee],[0,-20,6,3,3,0xff5c7c],[-22,0,3,4,3,0x7c5cff],[22,0,3,4,3,0x22d3ee]]}
     ];
     const addBox=(x,z,w,h,d,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:col,roughness:.96,metalness:0}));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);boxes.push({x,z,w,d});wm.push(m)};
     const loadMap=i=>{
@@ -129,8 +129,8 @@ function fps(box){
       if(i===0){
         // Campo natural: árvores e troncos caídos no lugar das paredes e rampas.
         const bark=new T.MeshStandardMaterial({color:0x654126,roughness:1});
-        const leaf1=new T.MeshStandardMaterial({color:0x246b32,roughness:.92});
-        const leaf2=new T.MeshStandardMaterial({color:0x347d38,roughness:.92});
+        const leaf1=new T.MeshStandardMaterial({color:0x1c9a36,roughness:.92});
+        const leaf2=new T.MeshStandardMaterial({color:0x2fb844,roughness:.92});
         const addTree=(x,z,s=1)=>{
           const trunk=new T.Mesh(new T.CylinderGeometry(.72*s,.9*s,3.5*s,10),bark);
           trunk.position.set(x,1.75*s,z);trunk.castShadow=true;trunk.receiveShadow=true;sc.add(trunk);wm.push(trunk);
@@ -163,7 +163,7 @@ function fps(box){
       {n:'Pistola',semi:1,cd:16,dmg:2,pel:1,sp:0,mag:12,res:60,rl:60,col:0xffe08a},
       {n:'AK-47',cd:10,dmg:1,pel:1,sp:.02,mag:30,res:120,rl:90,col:0xffe08a},
       {n:'Escopeta',semi:1,cd:45,dmg:1,pel:8,sp:.14,mag:6,res:30,rl:110,col:0xffb347},
-      {n:'Foice',melee:1,cd:28,dmg:5}
+      {n:'AWP',semi:1,cd:80,dmg:6,pel:1,sp:0,mag:5,res:20,rl:120,col:0x9be7ff}
     ];
     const MZ=[-.45,-.3,-.4,-.62,-.7];
     let ammo=[];
@@ -196,96 +196,47 @@ function fps(box){
       };
       const glow=(w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.72,roughness:.22,metalness:.42}),x,y,z);
       const ring=(r,t,x,y,z,c)=>add(new T.TorusGeometry(r,t,8,24),matc(c,.25,.7),x,y,z,Math.PI/2,0,0);
-      }else if(i===0){
-        // M9 Bayonet em primeira pessoa: lâmina longa azul-turquesa e dorso serrilhado.
-        const steel=new T.MeshStandardMaterial({color:0x42cbd2,metalness:.82,roughness:.23});
-        const edge=new T.MeshStandardMaterial({color:0xd8ffff,metalness:.9,roughness:.16});
-        const dark=new T.MeshStandardMaterial({color:0x171d27,metalness:.35,roughness:.62});
-        const grip=new T.MeshStandardMaterial({color:0x252d39,metalness:.18,roughness:.78});
-        const guard=new T.MeshStandardMaterial({color:0x8795a5,metalness:.82,roughness:.25});
-        // Cabo preto texturizado e pomo.
-        add(new T.BoxGeometry(.105,.31,.105),grip,.19,-.34,-.17,.12,0,0);
-        add(new T.BoxGeometry(.112,.035,.115),dark,.19,-.51,-.17);
-        for(let k=0;k<5;k++) add(new T.BoxGeometry(.112,.012,.112),dark,.19,-.45+k*.052,-.17,.12,0,0);
-        // Guarda metálica entre cabo e lâmina.
-        add(new T.BoxGeometry(.23,.045,.075),guard,.19,-.155,-.17);
-        // Silhueta angular da lâmina M9.
-        const blade=new T.Shape();
-        blade.moveTo(.14,-.13);blade.lineTo(.245,-.075);blade.lineTo(.39,.015);
-        blade.lineTo(.48,.22);blade.lineTo(.40,.39);blade.lineTo(.28,.55);
-        blade.lineTo(.18,.62);blade.lineTo(.12,.53);blade.lineTo(.19,.36);
-        blade.lineTo(.12,.17);blade.closePath();
-        const geo=new T.ExtrudeGeometry(blade,{depth:.055,bevelEnabled:true,bevelSegments:2,bevelSize:.009,bevelThickness:.008,curveSegments:2});
-        geo.translate(0,0,-.198);add(geo,steel,0,0,0);
-        // Fio claro e serrilhas visíveis no dorso.
-        const spine=new T.Shape();
-        spine.moveTo(.18,.02);spine.lineTo(.245,.09);spine.lineTo(.31,.16);spine.lineTo(.255,.22);
-        spine.lineTo(.33,.28);spine.lineTo(.275,.34);spine.lineTo(.35,.40);spine.lineTo(.29,.47);
-        spine.lineTo(.40,.55);spine.lineTo(.18,.60);spine.lineTo(.12,.53);spine.lineTo(.19,.36);spine.closePath();
-        const sg=new T.ShapeGeometry(spine,2);sg.translate(0,0,-.165);add(sg,edge,0,0,0);
-        add(new T.BoxGeometry(.012,.43,.008),edge,.355,.24,-.132,0,0,-.12);
-      }else if(i===4){
-        // Modelo antigo da foice mantido no slot cinco.
-        const wood=new T.MeshBasicMaterial({color:0x75421f});
-        const grain=new T.MeshBasicMaterial({color:0xa66a35});
-        const darkMetal=new T.MeshBasicMaterial({color:0x34383e});
-        const silver=new T.MeshBasicMaterial({color:0xcbd0d6,side:T.DoubleSide});
-        const edge=new T.MeshBasicMaterial({color:0xf5f6f8,side:T.DoubleSide});
-        add(new T.BoxGeometry(.052,1.12,.052),wood,.205,-.30,-.16);
-        add(new T.BoxGeometry(.008,.94,.008),grain,.187,-.30,-.128);
-        add(new T.BoxGeometry(.008,.94,.008),grain,.222,-.30,-.128);
-        add(new T.BoxGeometry(.085,.105,.075),darkMetal,.205,.205,-.16);
-        const blade=new T.Shape();
-        blade.moveTo(.205,.245);
-        blade.quadraticCurveTo(.015,.34,-.205,.555);
-        blade.quadraticCurveTo(-.385,.705,-.505,.69);
-        blade.quadraticCurveTo(-.49,.49,-.345,.345);
-        blade.quadraticCurveTo(-.18,.19,.065,.17);
-        blade.quadraticCurveTo(.145,.19,.205,.245);
-        blade.closePath();
-        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.006,bevelThickness:.006,curveSegments:18});
-        bladeGeo.translate(0,0,-.19);
-        add(bladeGeo,silver,0,0,0);
-        const shine=new T.Shape();
-        shine.moveTo(.15,.245);
-        shine.quadraticCurveTo(-.02,.36,-.22,.55);
-        shine.quadraticCurveTo(-.39,.68,-.49,.675);
-        shine.quadraticCurveTo(-.31,.54,-.12,.36);
-        shine.quadraticCurveTo(.03,.25,.15,.245);
-        shine.closePath();
-        const shineGeo=new T.ShapeGeometry(shine,16);
-        shineGeo.translate(0,0,-.163);
-        add(shineGeo,edge,0,0,0);
-        const wood=new T.MeshBasicMaterial({color:0x75421f});
-        const grain=new T.MeshBasicMaterial({color:0xa66a35});
-        const darkMetal=new T.MeshBasicMaterial({color:0x34383e});
-        const silver=new T.MeshBasicMaterial({color:0xcbd0d6,side:T.DoubleSide});
-        const edge=new T.MeshBasicMaterial({color:0xf5f6f8,side:T.DoubleSide});
-        add(new T.BoxGeometry(.052,1.12,.052),wood,.205,-.30,-.16);
-        add(new T.BoxGeometry(.008,.94,.008),grain,.187,-.30,-.128);
-        add(new T.BoxGeometry(.008,.94,.008),grain,.222,-.30,-.128);
-        add(new T.BoxGeometry(.085,.105,.075),darkMetal,.205,.205,-.16);
-        const blade=new T.Shape();
-        blade.moveTo(.205,.245);
-        blade.quadraticCurveTo(.015,.34,-.205,.555);
-        blade.quadraticCurveTo(-.385,.705,-.505,.69);
-        blade.quadraticCurveTo(-.49,.49,-.345,.345);
-        blade.quadraticCurveTo(-.18,.19,.065,.17);
-        blade.quadraticCurveTo(.145,.19,.205,.245);
-        blade.closePath();
-        const bladeGeo=new T.ExtrudeGeometry(blade,{depth:.045,bevelEnabled:true,bevelSegments:2,bevelSize:.006,bevelThickness:.006,curveSegments:18});
-        bladeGeo.translate(0,0,-.19);
-        add(bladeGeo,silver,0,0,0);
-        const shine=new T.Shape();
-        shine.moveTo(.15,.245);
-        shine.quadraticCurveTo(-.02,.36,-.22,.55);
-        shine.quadraticCurveTo(-.39,.68,-.49,.675);
-        shine.quadraticCurveTo(-.31,.54,-.12,.36);
-        shine.quadraticCurveTo(.03,.25,.15,.245);
-        shine.closePath();
-        const shineGeo=new T.ShapeGeometry(shine,16);
-        shineGeo.translate(0,0,-.163);
-        add(shineGeo,edge,0,0,0);      }else if(i===1){
+      if(i===0){
+        // Baioneta M9: lâmina clip point prateada com serrilha no dorso, canal central, argola de cano na guarda e cabo preto com ranhuras.
+        const steel=new T.MeshStandardMaterial({color:0xd3dae2,metalness:.55,roughness:.25});
+        const steelDk=new T.MeshStandardMaterial({color:0x9aa4b0,metalness:.55,roughness:.32});
+        const edgeM=new T.MeshStandardMaterial({color:0xffffff,metalness:.5,roughness:.15});
+        const dark=new T.MeshStandardMaterial({color:0x000000,metalness:.2,roughness:.75});
+        const grip=new T.MeshStandardMaterial({color:0x050608,metalness:.1,roughness:.85});
+        const guard=new T.MeshStandardMaterial({color:0x7d8b9b,metalness:.85,roughness:.26});
+        const k=new T.Group();
+        const addK=(geo,ma,x,y,z,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,ma);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);k.add(m);return m};
+        // Lâmina: gume reto à esquerda, dorso serrilhado à direita e ponta clip point.
+        const bl=new T.Shape();
+        bl.moveTo(-.075,0);bl.lineTo(.075,0);
+        for(let n=0;n<8;n++){const y=.05+n*.045;bl.lineTo(.075,y);bl.lineTo(.05,y+.016);bl.lineTo(.075,y+.034)}
+        bl.lineTo(.075,.46);
+        bl.quadraticCurveTo(.06,.62,-.004,.73);
+        bl.quadraticCurveTo(-.075,.62,-.075,.46);
+        bl.lineTo(-.075,0);
+        const bg=new T.ExtrudeGeometry(bl,{depth:.03,bevelEnabled:true,bevelSegments:1,bevelSize:.005,bevelThickness:.005,curveSegments:10});
+        bg.translate(0,0,-.015);addK(bg,steel,0,0,0);
+        // Fio mais claro no gume e canal central (fuller) mais escuro.
+        const ed=new T.Shape();
+        ed.moveTo(-.075,.0);ed.lineTo(-.05,.0);ed.lineTo(-.05,.45);ed.lineTo(-.012,.69);ed.lineTo(-.004,.725);ed.lineTo(-.04,.62);ed.lineTo(-.075,.46);ed.closePath();
+        const eg=new T.ShapeGeometry(ed,2);eg.translate(0,0,.0215);addK(eg,edgeM,0,0,0);
+        const fu=new T.Shape();
+        fu.moveTo(-.014,.05);fu.lineTo(.034,.05);fu.lineTo(.034,.42);fu.lineTo(.012,.56);fu.lineTo(-.014,.56);fu.closePath();
+        const fg=new T.ShapeGeometry(fu,2);fg.translate(0,0,.0218);addK(fg,steelDk,0,0,0);
+        // Guarda com argola de cano.
+        addK(new T.BoxGeometry(.2,.04,.08),guard,0,-.02,0);
+        addK(new T.TorusGeometry(.046,.012,8,18),guard,-.14,-.02,0,Math.PI/2,0,0);
+        addK(new T.BoxGeometry(.05,.05,.05),guard,.1,-.02,0);
+        // Colar metálico e cabo preto com ranhuras.
+        addK(new T.CylinderGeometry(.045,.045,.03,10),guard,0,-.055,0);
+        addK(new T.CylinderGeometry(.05,.058,.34,10),grip,0,-.24,0);
+        for(let n=0;n<7;n++)addK(new T.CylinderGeometry(.06,.06,.014,10),dark,0,-.1-n*.045,0);
+        // Pomo com a trava traseira.
+        addK(new T.CylinderGeometry(.062,.056,.05,10),guard,0,-.43,0);
+        addK(new T.BoxGeometry(.03,.05,.09),guard,0,-.475,0);
+        k.position.set(.19,-.13,-.17);k.rotation.set(.12,0,.2);
+        g.add(k);
+      }else if(i===1){
         // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
         rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
         rounded(.105,.19,.14,0,-.12,.075,dark,.035);rounded(.09,.045,.12,0,-.225,.085,mid,.018);
@@ -340,6 +291,7 @@ function fps(box){
         ring(.068,.012,0,.17,-.36,mid);sphere(.037,0,.17,-.365,0x9cecff,[1,1,.22]);
         rounded(.18,.025,.18,0,.115,-.31,accent,.01);glow(.08,.009,.08,0,.133,-.31);
         rounded(.11,.065,.15,0,-.025,.39,mid,.018);
+      }
       // Acabamento adicional: trilhos, parafusos, ranhuras e superfícies metálicas.
       const screw=(x,y,z)=>{const q=add(new T.CylinderGeometry(.009,.009,.006,12),matc(light,.24,.82),x,y,z,Math.PI/2,0,0);q.rotation.z=Math.PI/2};
       const slot=(x,y,z,len=.055)=>rounded(.009,.009,len,x,y,z,0x111923,.003);
@@ -347,7 +299,7 @@ function fps(box){
         // Guarda-mato e detalhes da pistola.
         add(new T.TorusGeometry(.052,.008,8,20,Math.PI),matc(metal,.3,.72),0,-.075,-.015,0,0,Math.PI);
         screw(-.078,.065,-.12);screw(.078,.065,-.12);slot(-.076,.025,-.18,.11);slot(.076,.025,-.18,.11);
-      }else if(i===2||i===3){
+      }else if(i===2||i===3||i===4){
         // Trilho superior e fixadores do conjunto principal.
         rounded(.045,.018,.38,0,.155,-.30,0x151c27,.008);
         for(let z=-.46;z<-.12;z+=.055)rounded(.052,.006,.012,0,.168,z,metal,.003);
