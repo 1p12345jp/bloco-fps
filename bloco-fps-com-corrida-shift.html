@@ -53,7 +53,7 @@ main{padding:12px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-function fps(box){
+function fps(box,onlineMode=false){
   box.innerHTML='<div id=fgame style=position:relative;display:inline-block>'
   +'<div id=fhud style="position:absolute;top:12px;left:12px;z-index:1100;color:#fff;font-weight:700;text-align:left;pointer-events:none;background:rgba(0,0,0,.65);padding:8px 10px;border:1px solid rgba(255,255,255,.25);border-radius:8px;text-shadow:0 1px 3px #000">Vida: <span id=fhp>100</span><br>Abates: <span id=fkl>0</span><br>Onda: <span id=fwv>1</span> · Bots: <span id=fbt>0</span></div>'
   +'<div id=faim style="position:absolute;left:50%;top:50%;z-index:30;color:#fff;transform:translate(-50%,-50%);pointer-events:none;font-size:28px;font-weight:900;text-shadow:0 1px 3px #000,0 0 5px #000">+</div>'
@@ -423,6 +423,7 @@ function fps(box){
     remotePlayerFactory=(id,name)=>remotePlayers.get(id)||makeRemotePlayer(id,name);
     remotePlayerRemover=id=>{const p=remotePlayers.get(id);if(p){sc.remove(p.group);remotePlayers.delete(id)}};
     const damage=n=>{me.hp-=n;dm=6;$('fhp').textContent=Math.max(0,me.hp)};
+    onlineDamageHandler=n=>{if(!onlineMode||over)return;me.hp=Math.max(0,me.hp-n);dm=8;$('fhp').textContent=me.hp;if(me.hp<=0){over=true;msg.textContent='VOCÊ FOI ELIMINADO · ENTER PARA VOLTAR';upd()}};
     const hurt=(obj,d)=>{
       let o=obj;while(o.parent&&o.parent!==sc)o=o.parent;
       const b=bots.find(q=>q.m===o);if(b){b.hp-=(obj.userData.head?d*2:d);b.fl=4;hm=6}
@@ -449,8 +450,14 @@ function fps(box){
       cd=w.cd;kick=1;
       if(w.melee){
         ray.setFromCamera(new T.Vector2(0,0),cam);
-        const bh=ray.intersectObjects(bots.map(b=>b.m),true);
-        if(bh.length&&bh[0].distance<3.2)hurt(bh[0].object,w.dmg);
+        const targets=bots.map(b=>b.m).concat([...remotePlayers.values()].map(p=>p.group));
+        const bh=ray.intersectObjects(targets,true);
+        if(bh.length&&bh[0].distance<3.2){
+          const root=bh[0].object;let top=root;while(top.parent&&top.parent!==sc)top=top.parent;
+          const remote=[...remotePlayers.entries()].find(([,p])=>p.group===top);
+          if(remote&&netSocket&&netSocket.readyState===WebSocket.OPEN)netSocket.send(JSON.stringify({type:'game_event',event:'damage',data:{targetId:remote[0],amount:w.dmg}}));
+          else hurt(bh[0].object,w.dmg);
+        }
         return;
       }
       a.m--;muz=3;
@@ -463,11 +470,17 @@ function fps(box){
       }
       for(let i=0;i<(w.pel||1);i++){
         ray.setFromCamera(new T.Vector2((Math.random()-.5)*w.sp,(Math.random()-.5)*w.sp),cam);
-        const bh=ray.intersectObjects(bots.map(b=>b.m),true),wh=ray.intersectObjects(wm.concat([fl]));
+        const targets=bots.map(b=>b.m).concat([...remotePlayers.values()].map(p=>p.group));
+        const bh=ray.intersectObjects(targets,true),wh=ray.intersectObjects(wm.concat([fl]));
         let end=ray.ray.origin.clone().add(ray.ray.direction.clone().multiplyScalar(60));
         const wd=wh.length?wh[0].distance:1e9;
         if(wh.length)end=wh[0].point.clone();
-        if(bh.length&&bh[0].distance<wd){end=bh[0].point.clone();hurt(bh[0].object,w.dmg)}
+        if(bh.length&&bh[0].distance<wd){
+          end=bh[0].point.clone();let top=bh[0].object;while(top.parent&&top.parent!==sc)top=top.parent;
+          const remote=[...remotePlayers.entries()].find(([,p])=>p.group===top);
+          if(remote&&netSocket&&netSocket.readyState===WebSocket.OPEN)netSocket.send(JSON.stringify({type:'game_event',event:'damage',data:{targetId:remote[0],amount:w.dmg}}));
+          else hurt(bh[0].object,w.dmg);
+        }
         tracer(mz,end,w.col);
       }
       if(a.m<=0)startReload();hud();
@@ -543,7 +556,7 @@ function fps(box){
       me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
       $('fhp').textContent=100;$('fkl').textContent=0;
-      setWeapon(1);startWave();upd();
+      setWeapon(1);if(!onlineMode)startWave();upd();
     };
 
     const kd=e=>{
@@ -683,12 +696,12 @@ function fps(box){
         bots.filter(b=>b.hp<=0).forEach(b=>{sc.remove(b.m);kills++});
         bots=alive;
         $('fkl').textContent=kills;$('fbt').textContent=bots.length;
-        if(!bots.length&&next<=0){
+        if(!onlineMode&&!bots.length&&next<=0){
           next=180;toast('Onda limpa! +vida +munição');
           me.hp=Math.min(100,me.hp+25);$('fhp').textContent=me.hp;
           ammo.forEach((a,i)=>{if(WP[i].res)a.r+=Math.ceil(WP[i].res/2)});hud();
         }
-        if(next>0){next--;if(next===0)startWave()}
+        if(!onlineMode&&next>0){next--;if(next===0)startWave()}
         if(me.hp<=0){over=true;upd()}
       }
 
@@ -740,7 +753,7 @@ function fps(box){
 
 let gameCleanup=null;
 let netSocket=null, netRoom=null, netMode=null, netConnecting=false, netPlayerId=null, remotePlayerFactory=null;
-let remotePlayerRemover=null;
+let remotePlayerRemover=null, onlineDamageHandler=null;
 const SERVER_URL="wss://bloco-fps-multiplayer.onrender.com";
 function netStatus(message,color="#ffd27a"){
   $("multiNotice").textContent=message;
@@ -754,7 +767,8 @@ function startOnlineGame(room){
   $("onlineInfo").style.display="block";
   $("onlineInfo").textContent=(room.private?"Sala privada":"Partida pública")+" · Código: "+room.code+" · Jogadores: "+room.players.length;
   if(gameCleanup){gameCleanup();gameCleanup=null;}
-  gameCleanup=fps($("box"));
+  onlineDamageHandler=null;
+  gameCleanup=fps($("box"),true);
 }
 function connectRoom(action, code=""){
   if(netConnecting)return;
@@ -782,6 +796,9 @@ function connectRoom(action, code=""){
       startOnlineGame({code:msg.code,private:!!msg.private,players:msg.players||[],playerId:netPlayerId});
     }else if(msg.type==="error"){
       clearTimeout(timeout);netConnecting=false;netStatus(msg.message||"Erro ao entrar na sala.", "#ff8b8b");socket.close();
+    }else if(msg.type==="game_event"&&msg.event==="damage"&&netRoom){
+      const d=msg.data||{};
+      if(d.targetId===netPlayerId&&Number.isFinite(d.amount)&&onlineDamageHandler)onlineDamageHandler(d.amount);
     }else if(msg.type==="game_event"&&msg.event==="state"&&netRoom&&msg.playerId!==netPlayerId){
       const d=msg.data||{};if(![d.x,d.y,d.z,d.yaw].every(Number.isFinite))return;
       const player=netRoom.players.find(p=>p.id===msg.playerId);
