@@ -504,7 +504,7 @@ function fps(box,onlineMode=false){
     let me,bots=[],gr=[],trs=[],fxs=[],remotePlayers=new Map(),netSendAt=0,kills=0,over=false,yaw=0,pitch=0,cd=0,down=false,clk=0,active=false,nolock=false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0,awpZoom=10;
     const keys={},ray=new T.Raycaster();
 
-    const upd=()=>{active=document.pointerLockElement===dom;if(active)ever=true;msg.style.display=(over||!active)?'flex':'none';msg.textContent=over?'Você caiu! Onda '+wave+' · Abates: '+kills+' · aperte Enter':'Clique na tela para capturar o mouse. Se não funcionar, use as setas para virar.'};
+    const upd=()=>{active=document.pointerLockElement===dom;if(active)ever=true;if(onlineMode&&over){msg.style.display='none';msg.textContent='';return}msg.style.display=(over||!active)?'flex':'none';msg.textContent=over?'Você caiu! Onda '+wave+' · Abates: '+kills+' · aperte Enter':'Clique na tela para capturar o mouse. Se não funcionar, use as setas para virar.'};
     const hud=()=>{
       const a=ammo[wi],w=WP[wi];
       $('fam').textContent=w.n+(w.melee?'':' · '+(rt>0?'recarregando...':a.m+' / '+a.r));
@@ -910,7 +910,7 @@ function fps(box,onlineMode=false){
         }
         if(!onlineMode&&next>0){next--;if(next===0)startWave()}
         }
-        if(me.hp<=0){over=true;upd()}
+        if(me.hp<=0&&!over){over=true;if(onlineMode){msg.textContent='';msg.style.display='none';setTimeout(()=>{if(run&&onlineMode)reset()},1500)}else upd()}
       }
 
       trs.forEach(t=>{t.life--;t.m.material.opacity=t.life/7;if(t.life<=0){sc.remove(t.m);t.m.material.dispose()}});
