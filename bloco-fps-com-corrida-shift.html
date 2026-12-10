@@ -64,7 +64,7 @@ function fps(box,onlineMode=false){
   +'<div id=fsl style=position:absolute;left:0;right:0;bottom:8px;color:#fff;font-size:12px;text-align:center;pointer-events:none></div>'
   +'<div id=fmsg style="position:absolute;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.5);pointer-events:auto;text-align:center;font-size:20px;padding:12px;cursor:pointer">Carregando...</div>'
   +'<div id=fwrap></div></div>'
-  +'<p>WASD move · Shift desliza · Ctrl abaixa · mouse mira · clique atira · espaço pula · R recarrega · 1-5 troca de arma · botão direito: mira da sniper · rodinha ajusta zoom da AWP · Esc solta o mouse · setas também giram a câmera</p>';
+  +'<p>WASD move · Shift desliza · mouse mira · clique atira · espaço pula · R recarrega · 1-5 troca de arma · botão direito: mira da sniper · rodinha ajusta zoom da AWP · Esc solta o mouse · setas também giram a câmera</p>';
   let run=true,cleanup=()=>{};
   const start=()=>{
     if(!run)return;
@@ -625,6 +625,7 @@ function fps(box,onlineMode=false){
 
     const kd=e=>{
       const k=e.key.toLowerCase();
+      if(e.ctrlKey&&k==='w')e.preventDefault();
       keys[k]=true;
       if(k===' '||k.startsWith('arrow'))e.preventDefault();
       if(k==='shift'&&!e.repeat&&!over&&slideTimer<=0){
@@ -671,7 +672,7 @@ function fps(box,onlineMode=false){
           if(!blocked(me.x,me.z+slideVZ))me.z+=slideVZ;
           slideVX*=.88;slideVZ*=.88;slideTimer--;
         }else if(f||r){
-          const l=Math.hypot(f,r),sp=keys.control?.065:.11;
+          const l=Math.hypot(f,r),sp=.11;
           const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)/l*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)/l*sp;
           if(!blocked(me.x+dx,me.z))me.x+=dx;
           if(!blocked(me.x,me.z+dz))me.z+=dz;
@@ -789,7 +790,7 @@ function fps(box,onlineMode=false){
       const sn=aim&&wi===4&&!over;
       const fv=sn?awpZoom:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
       sco.style.display=sn?'block':'none';aimMark.style.setProperty('display',sn?'none':'block','important');gun.visible=!sn;
-      cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
+      cam.position.set(me.x,(slideTimer>0?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){
         const now=performance.now();
         if(now-netSendAt>100){netSendAt=now;netSocket.send(JSON.stringify({type:"game_event",event:"state",data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi}}));}
