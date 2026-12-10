@@ -268,6 +268,45 @@ function fps(box,onlineMode=false){
         rounded(.12,.018,.075,0,.125,-.15,accent,.008);glow(.065,.009,.045,0,.138,-.15);
         sphere(.012,.075,.055,-.12,light,[1,.7,1]);
       }else if(i===2){
+        // AK detalhada do arquivo enviado: madeira, receptor, carregador curvo e cano.
+        const wood=matc(0xa5592a,.7,.05),woodHi=matc(0xc77a3a,.65,.05),woodDk=matc(0x7a3f1c,.8,.04);
+        const gd=0x23272d,gd2=0x30353c,sd=0x4a515b;
+        const cy=(r1,r2,len,x,y,z,c,rad=12)=>add(new T.CylinderGeometry(r1,r2,len,rad),matc(c,.4,.6),x,y,z,Math.PI/2,0,0);
+        const wb=(w,h,d,x,y,z,m,r)=>{const o=rounded(w,h,d,x,y,z,0x000000,r);o.material=m;return o};
+        rounded(.14,.115,.52,0,.03,-.07,gd,.012);
+        rounded(.125,.05,.46,0,.105,-.08,gd2,.02);
+        rounded(.07,.02,.38,0,.14,-.08,gd2,.01);
+        rounded(.05,.03,.12,0,.135,-.37,gd,.006);rounded(.02,.012,.05,0,.157,-.37,0x050607,.002);
+        rounded(.006,.09,.012,.073,.04,-.06,sd,.002);
+        rounded(.006,.04,.14,.07,.055,-.07,0x050607,.002);
+        rounded(.03,.03,.04,.085,.06,-.10,sd,.004);rounded(.03,.025,.03,.105,.065,-.10,sd,.004);
+        wb(.09,.05,.30,0,.085,-.52,woodHi,.015);
+        wb(.125,.09,.30,0,-.005,-.52,wood,.03);
+        for(let n=0;n<6;n++){wb(.004,.06,.012,.064,-.005,-.40-n*.05,woodDk,.001);wb(.004,.06,.012,-.064,-.005,-.40-n*.05,woodDk,.001)}
+        cy(.022,.022,.55,0,.04,-.93,sd);
+        cy(.02,.02,.46,0,.085,-.62,gd2);
+        rounded(.05,.05,.07,0,.06,-.86,gd,.006);rounded(.014,.07,.014,0,.115,-.86,gd,.002);
+        add(new T.TorusGeometry(.024,.005,6,14),matc(gd,.4,.6),0,.12,-.88);
+        cy(.034,.03,.09,0,.04,-1.20,gd,10);rounded(.02,.012,.05,0,.075,-1.20,0x050607,.002);
+        cy(.007,.007,.30,0,-.002,-1.0,sd,8);
+        const ms=new T.Shape();
+        ms.moveTo(.055,-.03);ms.lineTo(-.075,-.03);ms.quadraticCurveTo(-.10,-.15,-.21,-.30);ms.lineTo(-.115,-.335);ms.quadraticCurveTo(.03,-.22,.055,-.03);ms.closePath();
+        const mg=new T.ExtrudeGeometry(ms,{depth:.075,bevelEnabled:true,bevelSegments:1,bevelSize:.004,bevelThickness:.004,curveSegments:8});
+        mg.translate(0,0,-.0375);mg.rotateY(-Math.PI/2);
+        const akMag=new T.Group();g.add(akMag);g.userData.mag=akMag;g.userData.magP=[0,-.12,-.1];
+        akMag.add(add(mg,matc(gd,.45,.5),0,0,-.08));
+        for(let n=0;n<3;n++)akMag.add(rounded(.08,.008,.012,0,-.12-n*.05,-.12-n*.025,sd,.002));
+        akMag.children.forEach(c=>{c.position.y+=.12;c.position.z+=.1});akMag.position.set(0,-.12,-.1);
+        add(new T.BoxGeometry(.075,.17,.085),wood,0,-.115,.12,-.3,0,0);
+        rounded(.012,.012,.13,0,-.10,.02,gd,.002);rounded(.012,.05,.012,0,-.075,-.045,gd,.002);
+        rounded(.01,.04,.012,0,-.06,.01,sd,.002);
+        const ss=new T.Shape();
+        [[.19,.08],[.40,.06],[.52,.04],[.54,-.15],[.40,-.10],[.19,-.03]].forEach((q,n)=>n?ss.lineTo(q[0],q[1]):ss.moveTo(q[0],q[1]));
+        ss.closePath();
+        const sg=new T.ExtrudeGeometry(ss,{depth:.085,bevelEnabled:true,bevelSegments:1,bevelSize:.004,bevelThickness:.004,curveSegments:1});
+        sg.translate(0,0,-.0425);sg.rotateY(-Math.PI/2);
+        add(sg,wood,0,0,0);
+        rounded(.09,.20,.02,0,-.055,.555,gd,.006);
         // Fuzil de jogo inspirado na silhueta clássica de uma AK-47; desenho visual fictício.
         const woodMat=matc(0x80502b,.78,.08),woodHi=matc(0xa36a38,.72,.06);
         rounded(.19,.15,.66,0,.015,-.12,dark,.045);                 // receptor
@@ -307,7 +346,59 @@ function fps(box,onlineMode=false){
         rounded(.18,.035,.12,0,.12,-.21,accent,.014);glow(.10,.01,.07,0,.14,-.21);
         rounded(.055,.105,.15,-.13,-.005,-.12,mid,.012);rounded(.055,.105,.15,.13,-.005,-.12,mid,.012);
       }else if(i===4){
-        // Rifle de precisão: corpo longo, cano fino e luneta com lentes destacadas.
+        // AWP detalhada do arquivo enviado: chassi verde, cano longo, luneta e lentes.
+        const olive=0x4a5738,oliveDk=0x39442b,blk=0x15181d,gm=0x2a2f38,steel=0x8d98a6,rubber=0x0b0c0e;
+        const glass=new T.MeshPhysicalMaterial({color:0x2d6bff,emissive:0x0b2f8f,emissiveIntensity:.55,metalness:.6,roughness:.06,clearcoat:1,clearcoatRoughness:.05});
+        const glassRear=new T.MeshPhysicalMaterial({color:0x1a2a66,emissive:0x070d26,emissiveIntensity:.5,metalness:.5,roughness:.08,clearcoat:1});
+        const cy=(r1,r2,len,x,y,z,c,ro=.5,me=.4,rad=16)=>add(new T.CylinderGeometry(r1,r2,len,rad),matc(c,ro,me),x,y,z,Math.PI/2,0,0);
+        rounded(.13,.12,.56,0,.02,-.10,olive,.003);
+        rounded(.06,.014,.34,0,.095,-.12,blk,.002);
+        for(let n=0;n<9;n++)rounded(.062,.006,.012,0,.104,-.27+n*.035,steel,.001);
+        rounded(.11,.085,.46,0,-.005,-.55,olive,.003);
+        rounded(.03,.012,.30,0,-.055,-.55,blk,.002);
+        for(let n=0;n<3;n++){rounded(.004,.03,.05,.056,0,-.45-n*.10,blk,.001);rounded(.004,.03,.05,-.056,0,-.45-n*.10,blk,.001)}
+        const st=new T.Shape();
+        [[.14,.08],[.36,.11],[.50,.11],[.51,-.16],[.34,-.14],[.22,-.07],[.20,-.20],[.10,-.20],[.08,-.06]].forEach((q,n)=>n?st.lineTo(q[0],q[1]):st.moveTo(q[0],q[1]));
+        st.closePath();
+        const sg=new T.ExtrudeGeometry(st,{depth:.10,bevelEnabled:true,bevelSegments:1,bevelSize:.004,bevelThickness:.004,curveSegments:1});
+        sg.translate(0,0,-.05);sg.rotateY(-Math.PI/2);
+        add(sg,matc(olive,.5,.2),0,0,0);
+        rounded(.09,.025,.16,0,.118,.30,oliveDk,.004);
+        rounded(.108,.26,.01,0,-.025,.505,oliveDk,.003);
+        rounded(.105,.27,.03,0,-.025,.525,rubber,.003);
+        sphere(.012,0,-.165,.43,steel);
+        rounded(.012,.012,.12,0,-.095,.06,gm,.002);rounded(.012,.06,.012,0,-.065,.0,gm,.002);
+        rounded(.01,.05,.012,0,-.07,.045,steel,.002);
+        const awpMag=new T.Group();g.add(awpMag);g.userData.mag=awpMag;g.userData.magP=[0,-.12,-.13];
+        awpMag.add(rounded(.07,.11,.17,0,-.12,-.13,blk,.003));awpMag.add(rounded(.074,.01,.174,0,-.085,-.13,gm,.002));
+        awpMag.children.forEach(c=>{c.position.y+=.12;c.position.z+=.13});awpMag.position.set(0,-.12,-.13);
+        rounded(.02,.025,.04,-.07,.07,.12,steel,.003);
+        rounded(.01,.04,.15,.067,.045,-.05,blk,.002);
+        cy(.034,.03,.12,0,.05,-.74,gm,.4,.6,10);
+        cy(.024,.022,.64,0,.05,-1.0,blk,.4,.6,10);
+        cy(.033,.033,.14,0,.05,-1.38,blk,.4,.6,10);
+        cy(.036,.036,.012,0,.05,-1.455,steel,.3,.8,10);
+        for(let n=0;n<3;n++){const z=-1.34-n*.04;rounded(.04,.014,.02,0,.083,z,0x050607,.002);rounded(.014,.04,.02,.037,.05,z,0x050607,.002);rounded(.014,.04,.02,-.037,.05,z,0x050607,.002)}
+        for(const z of [-.25,.0]){rounded(.055,.04,.05,0,.113,z,gm,.004);cy(.04,.04,.028,0,.17,z,gm,.4,.6)}
+        cy(.032,.032,.40,0,.17,-.11,blk,.55,.35);
+        cy(.045,.045,.06,0,.17,-.10,blk,.55,.35);
+        cy(.04,.058,.14,0,.17,-.38,blk,.55,.35);
+        cy(.059,.059,.06,0,.17,-.48,blk,.55,.35);
+        add(new T.CylinderGeometry(.054,.054,.004,20),glass,0,.17,-.512,Math.PI/2,0,0);
+        cy(.052,.036,.12,0,.17,.14,blk,.55,.35);
+        cy(.056,.056,.02,0,.17,.205,rubber,.9,.05);
+        add(new T.CylinderGeometry(.04,.04,.004,18),glassRear,0,.17,.216,Math.PI/2,0,0);
+        add(new T.CylinderGeometry(.022,.022,.05,14),matc(blk,.5,.5),0,.23,-.11);
+        add(new T.CylinderGeometry(.026,.026,.018,14),matc(steel,.3,.8),0,.262,-.11);
+        add(new T.CylinderGeometry(.022,.022,.05,14),matc(blk,.5,.5),.058,.17,-.11,0,0,Math.PI/2);
+        add(new T.CylinderGeometry(.026,.026,.018,14),matc(steel,.3,.8),.092,.17,-.11,0,0,Math.PI/2);
+        add(new T.CylinderGeometry(.02,.02,.04,14),matc(blk,.5,.5),-.055,.17,-.11,0,0,Math.PI/2);
+        add(new T.CylinderGeometry(.024,.024,.014,14),matc(rubber,.9,.05),-.082,.17,-.11,0,0,Math.PI/2);
+        add(new T.CylinderGeometry(.011,.011,.12,10),matc(steel,.28,.85),.12,.045,.02,0,0,Math.PI/2);
+        add(new T.CylinderGeometry(.011,.011,.07,10),matc(steel,.28,.85),.18,.01,.02);
+        add(new T.SphereGeometry(.027,12,10),matc(steel,.25,.85),.18,-.035,.02);
+      }
+      // Acabamento adicional:        // Rifle de precisão: corpo longo, cano fino e luneta com lentes destacadas.
         rounded(.17,.13,.78,0,.015,-.20,dark,.04);rounded(.14,.065,.53,0,.095,-.22,mid,.025);
         rounded(.105,.18,.17,0,-.12,.12,dark,.025);rounded(.16,.045,.22,0,-.16,.25,mid,.018);
         cyl(.022,.022,.62,0,.018,-.87,metal);cyl(.035,.035,.10,0,.018,-1.22,dark);
