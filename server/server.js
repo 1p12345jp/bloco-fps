@@ -144,7 +144,7 @@ wss.on("connection", ws => {
       if (msg.event === "state") {
         const d = msg.data;
         if (!d || ![d.x, d.y, d.z, d.yaw, d.pitch].every(Number.isFinite)) return;
-        ws.lastState = { x: d.x, y: d.y, z: d.z, yaw: d.yaw, pitch: d.pitch, wi: Number.isInteger(d.wi) ? d.wi : 1, reloading: !!d.reloading };
+        ws.lastState = { x: d.x, y: d.y, z: d.z, yaw: d.yaw, pitch: d.pitch, wi: Number.isInteger(d.wi) ? d.wi : 1, reloading: !!d.reloading, alive: d.alive !== false };
       }
       const payload = JSON.stringify({
         type: "game_event",
