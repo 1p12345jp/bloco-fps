@@ -418,6 +418,12 @@ function fps(box,onlineMode=false){
       const part=(geo,ma,x,y,z)=>{const m=new T.Mesh(geo,ma);m.position.set(x,y,z);group.add(m);return m};
       const body=part(new T.BoxGeometry(.68,.78,.36),shirt,0,1.22,0);
       part(new T.BoxGeometry(.72,.12,.39),trim,0,.82,0);
+      // Pernas completas do personagem remoto.
+      for(const side of [-1,1]){
+        part(new T.BoxGeometry(.27,.43,.31),pants,side*.19,.56,0);
+        part(new T.BoxGeometry(.25,.34,.29),pants,side*.19,.18,-.015);
+        part(new T.BoxGeometry(.28,.13,.40),boot,side*.19,.045,-.075);
+      }
       part(new T.BoxGeometry(.43,.45,.43),skin,0,1.86,0);
       part(new T.BoxGeometry(.47,.12,.47),trim,0,2.12,0);
       // Olhos e detalhes frontais do rosto.
