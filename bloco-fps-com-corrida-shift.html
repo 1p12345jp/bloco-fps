@@ -40,14 +40,16 @@ main{padding:12px}
     <h2 style="margin:0 0 8px;color:#fff">🌐 Multiplayer</h2>
     <p style="color:#a9bad4;margin:0 0 20px">Escolha como deseja jogar online.</p>
     <div style="display:grid;gap:12px">
-      <button class="futureMode" style="padding:14px;border:0;border-radius:10px;background:#168bff;color:white;font-size:16px;font-weight:700;cursor:pointer">Partida pública</button>
-      <button class="futureMode" style="padding:14px;border:1px solid #22d3ee;border-radius:10px;background:#123047;color:#eafaff;font-size:16px;font-weight:700;cursor:pointer">Criar sala privada</button>
-      <button class="futureMode" style="padding:14px;border:1px solid #22d3ee;border-radius:10px;background:#123047;color:#eafaff;font-size:16px;font-weight:700;cursor:pointer">Entrar com código</button>
+      <input id="playerName" maxlength="18" placeholder="Seu nome (opcional)" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
+      <button id="publicBtn" style="padding:14px;border:0;border-radius:10px;background:#168bff;color:white;font-size:16px;font-weight:700;cursor:pointer">Partida pública</button>
+      <button id="createRoomBtn" style="padding:14px;border:1px solid #22d3ee;border-radius:10px;background:#123047;color:#eafaff;font-size:16px;font-weight:700;cursor:pointer">Criar sala privada</button>
+      <input id="roomCodeInput" maxlength="6" placeholder="Código da sala" style="padding:13px;text-transform:uppercase;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:18px;text-align:center;letter-spacing:4px">
+      <button id="joinRoomBtn" style="padding:14px;border:1px solid #22d3ee;border-radius:10px;background:#123047;color:#eafaff;font-size:16px;font-weight:700;cursor:pointer">Entrar com código</button>
       <button id="backBtn" style="padding:11px;border:1px solid #52647c;border-radius:10px;background:transparent;color:#d8e4f5;font-size:15px;cursor:pointer">← Voltar</button>
     </div>
-    <p id="multiNotice" style="display:none;color:#ffd27a;margin:16px 0 0;font-size:13px">As opções online aparecem no menu, mas a conexão multiplayer ainda está sendo implementada.</p>
+    <p id="multiNotice" style="color:#ffd27a;margin:16px 0 0;font-size:13px;min-height:20px">Conecte-se para criar ou entrar em uma sala.</p>
   </section>
-  <div id="gameArea" style="display:none"><div id="box"></div><button id="menuBtn" style="margin:14px auto;padding:10px 18px;border:1px solid #52647c;border-radius:9px;background:#172944;color:#fff;font-weight:700;cursor:pointer">← Voltar ao menu</button></div>
+  <div id="gameArea" style="display:none"><p id="onlineInfo" style="display:none;color:#8fe8ff;font-weight:700"></p><div id="box"></div><button id="menuBtn" style="margin:14px auto;padding:10px 18px;border:1px solid #52647c;border-radius:9px;background:#172944;color:#fff;font-weight:700;cursor:pointer">← Voltar ao menu</button></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -710,10 +712,67 @@ function fps(box){
 }
 
 let gameCleanup=null;
+let netSocket=null, netRoom=null, netMode=null, netConnecting=false;
+const SERVER_URL="wss://bloco-fps-multiplayer.onrender.com";
+function netStatus(message,color="#ffd27a"){
+  $("multiNotice").textContent=message;
+  $("multiNotice").style.color=color;
+}
+function startOnlineGame(room){
+  netRoom=room;
+  $("multiMenu").style.display="none";
+  $("menu").style.display="none";
+  $("gameArea").style.display="block";
+  $("onlineInfo").style.display="block";
+  $("onlineInfo").textContent=(room.private?"Sala privada":"Partida pública")+" · Código: "+room.code+" · Jogadores: "+room.players.length;
+  if(gameCleanup){gameCleanup();gameCleanup=null;}
+  gameCleanup=fps($("box"));
+}
+function connectRoom(action, code=""){
+  if(netConnecting)return;
+  if(netSocket && netSocket.readyState===WebSocket.OPEN){netSocket.close();}
+  netConnecting=true;
+  netMode=action;
+  netStatus("Conectando ao servidor... isso pode levar alguns segundos.");
+  let socket;
+  try{socket=new WebSocket(SERVER_URL);}catch(e){netConnecting=false;netStatus("Não foi possível iniciar a conexão.", "#ff8b8b");return;}
+  netSocket=socket;
+  const timeout=setTimeout(()=>{
+    if(netConnecting){netConnecting=false;netStatus("O servidor demorou para responder. Tente novamente.", "#ff8b8b");socket.close();}
+  },65000);
+  socket.addEventListener("open",()=>{
+    const name=$("playerName").value.trim()||"Jogador";
+    socket.send(JSON.stringify({type:"set_name",name}));
+    socket.send(JSON.stringify(action==="public"?{type:"find_public"}:action==="create"?{type:"create_room"}:{type:"join_room",code}));
+  });
+  socket.addEventListener("message",event=>{
+    let msg;try{msg=JSON.parse(event.data);}catch{return;}
+    if(msg.type==="room_created"||msg.type==="joined_room"){
+      clearTimeout(timeout);netConnecting=false;
+      startOnlineGame({code:msg.code,private:!!msg.private,players:msg.players||[],playerId:msg.playerId});
+    }else if(msg.type==="error"){
+      clearTimeout(timeout);netConnecting=false;netStatus(msg.message||"Erro ao entrar na sala.", "#ff8b8b");socket.close();
+    }else if(msg.type==="player_joined"&&netRoom){
+      netRoom.players.push(msg.player);
+      $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
+    }else if(msg.type==="player_left"&&netRoom){
+      netRoom.players=netRoom.players.filter(p=>p.id!==msg.playerId);
+      $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
+    }
+  });
+  socket.addEventListener("close",()=>{
+    clearTimeout(timeout);netConnecting=false;
+    if($("gameArea").style.display==="block")$("onlineInfo").textContent="Conexão com o servidor encerrada.";
+  });
+  socket.addEventListener("error",()=>{
+    netStatus("Falha na conexão. Confira sua internet e tente novamente.", "#ff8b8b");
+  });
+}
 $("soloBtn").addEventListener("click",()=>{
   $("menu").style.display="none";
   $("multiMenu").style.display="none";
   $("gameArea").style.display="block";
+  $("onlineInfo").style.display="none";
   gameCleanup=fps($("box"));
 });
 $("multiBtn").addEventListener("click",()=>{
@@ -724,12 +783,20 @@ $("backBtn").addEventListener("click",()=>{
   $("multiMenu").style.display="none";
   $("menu").style.display="block";
 });
-document.querySelectorAll(".futureMode").forEach(btn=>btn.addEventListener("click",()=>{
-  $("multiNotice").style.display="block";
-}));
+$("publicBtn").addEventListener("click",()=>connectRoom("public"));
+$("createRoomBtn").addEventListener("click",()=>connectRoom("create"));
+$("joinRoomBtn").addEventListener("click",()=>{
+  const code=$("roomCodeInput").value.trim().toUpperCase();
+  if(code.length!==6){netStatus("Digite um código válido de 6 caracteres.", "#ff8b8b");return;}
+  connectRoom("join",code);
+});
+$("roomCodeInput").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
 $("menuBtn").addEventListener("click",()=>{
   if(gameCleanup){gameCleanup();gameCleanup=null;}
+  if(netSocket){netSocket.send(JSON.stringify({type:"leave_room"}));netSocket.close();netSocket=null;}
+  netRoom=null;
   $("box").innerHTML="";
+  $("onlineInfo").style.display="none";
   $("gameArea").style.display="none";
   $("menu").style.display="block";
 });
