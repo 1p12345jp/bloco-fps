@@ -183,11 +183,11 @@ function fps(box,onlineMode=false){
     const botBlocked=(x,z)=>blocked(x,z);
 
     const WP=[
-      {n:'M9 Bayonet',melee:1,cd:28,dmg:5},
-      {n:'Pistola',semi:1,cd:16,dmg:2,pel:1,sp:0,mag:12,res:60,rl:60,col:0xffe08a},
-      {n:'AK-47',cd:10,dmg:1,pel:1,sp:.02,mag:30,res:120,rl:90,col:0xffe08a},
-      {n:'Escopeta',semi:1,cd:45,dmg:1,pel:8,sp:.14,mag:6,res:30,rl:110,col:0xffb347},
-      {n:'AWP',semi:1,cd:80,dmg:6,pel:1,sp:0,mag:5,res:20,rl:120,col:0x9be7ff}
+      {n:'M9 Bayonet',melee:1,cd:28,dmg:35},
+      {n:'Pistola',semi:1,cd:16,dmg:22,pel:1,sp:0,mag:12,res:60,rl:60,col:0xffe08a},
+      {n:'AK-47',cd:10,dmg:24,pel:1,sp:.02,mag:30,res:120,rl:90,col:0xffe08a},
+      {n:'Escopeta',semi:1,cd:45,dmg:10,pel:8,sp:.14,mag:6,res:30,rl:110,col:0xffb347},
+      {n:'AWP',semi:1,cd:80,dmg:90,pel:1,sp:0,mag:5,res:20,rl:120,col:0x9be7ff}
     ];
     const MZ=[-.45,-.3,-.4,-.62,-.7];
     let ammo=[];
@@ -405,16 +405,30 @@ function fps(box,onlineMode=false){
     const toast=t=>{$('ftoast').textContent=t;tt=150};
     const setWeapon=i=>{
       wi=i;rt=0;if(gun)cam.remove(gun);
-      gun=mkGun(i);gun.position.set(.22,-.30,-.55);flash.position.set(0,0,MZ[i]);flash.visible=false;gun.add(flash);cam.add(gun);hud();
+      gun=mkGun(i);gun.scale.setScalar(1.12);gun.position.set(.16,-.24,-.48);flash.position.set(0,0,MZ[i]);flash.visible=false;gun.add(flash);cam.add(gun);hud();
     };
     const makeRemotePlayer=(id,name)=>{
       const group=new T.Group();
-      const shirt=new T.MeshStandardMaterial({color:0x2588e8,roughness:.8});
-      const skin=new T.MeshStandardMaterial({color:0xe0ac83,roughness:.9});
-      const pants=new T.MeshStandardMaterial({color:0x26364f,roughness:.9});
-      const body=new T.Mesh(new T.BoxGeometry(.72,.82,.38),shirt);body.position.y=1.15;group.add(body);
-      const head=new T.Mesh(new T.BoxGeometry(.46,.46,.46),skin);head.position.y=1.82;group.add(head);
-      for(const x of [-.19,.19]){const leg=new T.Mesh(new T.BoxGeometry(.25,.72,.28),pants);leg.position.set(x,.4,0);group.add(leg)}
+      const shirt=new T.MeshStandardMaterial({color:0x1769aa,roughness:.72});
+      const trim=new T.MeshStandardMaterial({color:0x182536,roughness:.8});
+      const skin=new T.MeshStandardMaterial({color:0xc98f68,roughness:.9});
+      const pants=new T.MeshStandardMaterial({color:0x202b3b,roughness:.86});
+      const boot=new T.MeshStandardMaterial({color:0x111820,roughness:.9});
+      const part=(geo,ma,x,y,z)=>{const m=new T.Mesh(geo,ma);m.position.set(x,y,z);group.add(m);return m};
+      const body=part(new T.BoxGeometry(.66,.78,.34),shirt,0,1.22,0);
+      body.material=shirt;
+      part(new T.BoxGeometry(.70,.12,.37),trim,0,.86,0);
+      part(new T.BoxGeometry(.42,.43,.42),skin,0,1.86,0);
+      part(new T.BoxGeometry(.44,.12,.44),trim,0,2.09,0);
+      part(new T.BoxGeometry(.12,.055,.025),trim,-.11,1.88,-.215);
+      part(new T.BoxGeometry(.12,.055,.025),trim,.11,1.88,-.215);
+      for(const x of [-.20,.20]){
+        part(new T.BoxGeometry(.23,.66,.25),pants,x,.40,0);
+        part(new T.BoxGeometry(.24,.16,.34),boot,x,.12,-.045);
+        const arm=part(new T.BoxGeometry(.20,.66,.22),shirt,x<0?-.43:.43,1.28,0);
+        arm.rotation.z=x<0?-.10:.10;
+        part(new T.BoxGeometry(.18,.18,.20),skin,x<0?-.43:.43,.91,0);
+      }
       group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
       sc.add(group);
       const item={group,x:0,y:0,z:0,yaw:0,name};
@@ -556,7 +570,7 @@ function fps(box,onlineMode=false){
       me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
       $('fhp').textContent=100;$('fkl').textContent=0;
-      setWeapon(1);if(onlineMode){bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0'}else startWave();upd();
+      setWeapon(1);if(onlineMode){loadMap(0);curMap=0;me.x=0;me.z=25;bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0'}else startWave();upd();
     };
 
     const kd=e=>{
