@@ -393,7 +393,7 @@ function fps(box){
     };
     const flash=new T.Mesh(new T.BoxGeometry(.12,.12,.12),new T.MeshBasicMaterial({color:0xffe08a}));
 
-    let me,bots=[],gr=[],trs=[],fxs=[],kills=0,over=false,yaw=0,pitch=0,cd=0,down=false,clk=0,active=false,nolock=false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0,awpZoom=10;
+    let me,bots=[],gr=[],trs=[],fxs=[],remotePlayers=new Map(),netSendAt=0,kills=0,over=false,yaw=0,pitch=0,cd=0,down=false,clk=0,active=false,nolock=false,ever=false,grace=0,aim=false,wi=1,rt=0,kick=0,muz=0,hm=0,dm=0,tt=0,wave=0,next=0,curMap=-1,gun=null,slideTimer=0,slideVX=0,slideVZ=0,awpZoom=10;
     const keys={},ray=new T.Raycaster();
 
     const upd=()=>{active=document.pointerLockElement===dom;if(active)ever=true;msg.style.display=(over||!active)?'flex':'none';msg.textContent=over?'Você caiu! Onda '+wave+' · Abates: '+kills+' · aperte Enter':'Clique na tela para capturar o mouse. Se não funcionar, use as setas para virar.'};
@@ -407,6 +407,20 @@ function fps(box){
       wi=i;rt=0;if(gun)cam.remove(gun);
       gun=mkGun(i);gun.position.set(.22,-.30,-.55);flash.position.set(0,0,MZ[i]);flash.visible=false;gun.add(flash);cam.add(gun);hud();
     };
+    const makeRemotePlayer=(id,name)=>{
+      const group=new T.Group();
+      const shirt=new T.MeshStandardMaterial({color:0x2588e8,roughness:.8});
+      const skin=new T.MeshStandardMaterial({color:0xe0ac83,roughness:.9});
+      const pants=new T.MeshStandardMaterial({color:0x26364f,roughness:.9});
+      const body=new T.Mesh(new T.BoxGeometry(.72,.82,.38),shirt);body.position.y=1.15;group.add(body);
+      const head=new T.Mesh(new T.BoxGeometry(.46,.46,.46),skin);head.position.y=1.82;group.add(head);
+      for(const x of [-.19,.19]){const leg=new T.Mesh(new T.BoxGeometry(.25,.72,.28),pants);leg.position.set(x,.4,0);group.add(leg)}
+      group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+      sc.add(group);
+      const item={group,x:0,y:0,z:0,yaw:0,name};
+      remotePlayers.set(id,item);return item;
+    };
+    remotePlayerFactory=(id,name)=>remotePlayers.get(id)||makeRemotePlayer(id,name);
     const damage=n=>{me.hp-=n;dm=6;$('fhp').textContent=Math.max(0,me.hp)};
     const hurt=(obj,d)=>{
       let o=obj;while(o.parent&&o.parent!==sc)o=o.parent;
@@ -523,7 +537,7 @@ function fps(box){
       $('fwv').textContent=wave;grace=150;toast('Onda '+wave+' · '+MAPS[mi].n);
     };
     const reset=()=>{
-      bots.forEach(b=>sc.remove(b.m));bots=[];gr.forEach(g=>sc.remove(g.m));gr=[];
+      bots.forEach(b=>sc.remove(b.m));bots=[];remotePlayers.forEach(p=>sc.remove(p.group));remotePlayers.clear();remotePlayerFactory=null;gr.forEach(g=>sc.remove(g.m));
       trs.forEach(t=>sc.remove(t.m));trs=[];fxs.forEach(f=>sc.remove(f.m));fxs=[];
       me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
@@ -696,6 +710,18 @@ function fps(box){
       const fv=sn?awpZoom:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
       sco.style.display=sn?'block':'none';aimMark.style.setProperty('display',sn?'none':'block','important');gun.visible=!sn;
       cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
+      if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){
+        const now=performance.now();
+        if(now-netSendAt>100){netSendAt=now;netSocket.send(JSON.stringify({type:"game_event",event:"state",data:{x:me.x,y:me.y,z:me.z,yaw,pitch}}));}
+        remotePlayers.forEach(p=>{
+          p.group.position.x+=(p.x-p.group.position.x)*.35;
+          p.group.position.y+=(p.y-p.group.position.y)*.35;
+          p.group.position.z+=(p.z-p.group.position.z)*.35;
+          let diff=p.yaw-p.group.rotation.y;
+          while(diff>Math.PI)diff-=Math.PI*2;while(diff< -Math.PI)diff+=Math.PI*2;
+          p.group.rotation.y+=diff*.35;
+        });
+      }
       ren.render(sc,cam);requestAnimationFrame(loop);
     };
     loop();
@@ -712,7 +738,7 @@ function fps(box){
 }
 
 let gameCleanup=null;
-let netSocket=null, netRoom=null, netMode=null, netConnecting=false;
+let netSocket=null, netRoom=null, netMode=null, netConnecting=false, netPlayerId=null, remotePlayerFactory=null;
 const SERVER_URL="wss://bloco-fps-multiplayer.onrender.com";
 function netStatus(message,color="#ffd27a"){
   $("multiNotice").textContent=message;
@@ -747,11 +773,18 @@ function connectRoom(action, code=""){
   });
   socket.addEventListener("message",event=>{
     let msg;try{msg=JSON.parse(event.data);}catch{return;}
-    if(msg.type==="room_created"||msg.type==="joined_room"){
+    if(msg.type==="connected"){
+      netPlayerId=msg.playerId;
+    }else if(msg.type==="room_created"||msg.type==="joined_room"){
       clearTimeout(timeout);netConnecting=false;
-      startOnlineGame({code:msg.code,private:!!msg.private,players:msg.players||[],playerId:msg.playerId});
+      startOnlineGame({code:msg.code,private:!!msg.private,players:msg.players||[],playerId:netPlayerId});
     }else if(msg.type==="error"){
       clearTimeout(timeout);netConnecting=false;netStatus(msg.message||"Erro ao entrar na sala.", "#ff8b8b");socket.close();
+    }else if(msg.type==="game_event"&&msg.event==="state"&&netRoom&&msg.playerId!==netPlayerId){
+      const d=msg.data||{};if(![d.x,d.y,d.z,d.yaw].every(Number.isFinite))return;
+      const player=netRoom.players.find(p=>p.id===msg.playerId);
+      const remote=remotePlayerFactory?remotePlayerFactory(msg.playerId,player?.name||"Jogador"):null;
+      if(remote){remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;}
     }else if(msg.type==="player_joined"&&netRoom){
       netRoom.players.push(msg.player);
       $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
