@@ -761,7 +761,7 @@ function fps(box,onlineMode=false){
       me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;deathReadyAt=0;msg.dataset.deathState="";wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
       $('fhp').textContent=100;$('fkl').textContent=0;
-      setWeapon(1);if(onlineMode){loadMap(0);curMap=0;me.x=0;me.z=25;bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0'}else startWave();upd();
+      setWeapon(1);if(onlineMode){loadMap(0);curMap=0;me.x=0;me.z=25;bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0';if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){netSocket.send(JSON.stringify({type:'game_event',event:'state',data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:false}}));netSendAt=performance.now();}}else startWave();upd();
     };
 
     const kd=e=>{
