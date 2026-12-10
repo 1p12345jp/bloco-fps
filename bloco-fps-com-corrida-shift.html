@@ -59,13 +59,12 @@ function fps(box,onlineMode=false){
   +'<div id=faim style="position:absolute;left:50%;top:50%;z-index:30;color:#fff;transform:translate(-50%,-50%);pointer-events:none;font-size:28px;font-weight:900;text-shadow:0 1px 3px #000,0 0 5px #000">+</div>'
   +'<div id=fhm style=position:absolute;left:50%;top:50%;color:#ff5c7c;transform:translate(-50%,-50%);pointer-events:none;font-size:34px;font-weight:900;display:none>×</div>'
   +'<div id=fdm style=position:absolute;inset:0;background:rgba(255,0,0,.25);pointer-events:none;display:none></div>'
-  +'<div id=fsprint style="position:absolute;inset:0;z-index:25;pointer-events:none;opacity:0;transition:opacity .12s;background:radial-gradient(ellipse at center,transparent 48%,rgba(90,190,255,.10) 72%,rgba(10,25,55,.42) 100%),repeating-linear-gradient(105deg,transparent 0 34px,rgba(180,225,255,.10) 35px,transparent 38px 72px);mix-blend-mode:screen"></div>'
   +'<div id=ftoast style=position:absolute;left:0;right:0;top:14%;color:#fff;font-weight:900;font-size:26px;text-align:center;pointer-events:none></div>'
   +'<div id=fam style=position:absolute;right:12px;bottom:34px;color:#fff;font-weight:700;font-size:20px;pointer-events:none;background:rgba(0,0,0,.35);padding:4px></div>'
   +'<div id=fsl style=position:absolute;left:0;right:0;bottom:8px;color:#fff;font-size:12px;text-align:center;pointer-events:none></div>'
   +'<div id=fmsg style="position:absolute;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.5);pointer-events:auto;text-align:center;font-size:20px;padding:12px;cursor:pointer">Carregando...</div>'
   +'<div id=fwrap></div></div>'
-  +'<p>WASD move · Shift corre · Ctrl abaixa · Shift + Ctrl desliza · mouse mira · clique atira · espaço pula · R recarrega · 1-5 troca de arma · botão direito: mira da sniper · rodinha ajusta zoom da AWP · Esc solta o mouse · setas também giram a câmera</p>';
+  +'<p>WASD move · Shift desliza · Ctrl abaixa · mouse mira · clique atira · espaço pula · R recarrega · 1-5 troca de arma · botão direito: mira da sniper · rodinha ajusta zoom da AWP · Esc solta o mouse · setas também giram a câmera</p>';
   let run=true,cleanup=()=>{};
   const start=()=>{
     if(!run)return;
@@ -628,7 +627,7 @@ function fps(box,onlineMode=false){
       const k=e.key.toLowerCase();
       keys[k]=true;
       if(k===' '||k.startsWith('arrow'))e.preventDefault();
-      if((k==='control'||k==='shift')&&keys.control&&keys.shift&&!e.repeat&&!over&&slideTimer<=0){
+      if(k==='shift'&&!e.repeat&&!over&&slideTimer<=0){
         let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);
         if(!f&&!r)f=1;
         const l=Math.hypot(f,r);
@@ -672,7 +671,7 @@ function fps(box,onlineMode=false){
           if(!blocked(me.x,me.z+slideVZ))me.z+=slideVZ;
           slideVX*=.88;slideVZ*=.88;slideTimer--;
         }else if(f||r){
-          const l=Math.hypot(f,r),sp=keys.control?.065:(keys.shift?.11:.075);
+          const l=Math.hypot(f,r),sp=keys.control?.065:.11;
           const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)/l*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)/l*sp;
           if(!blocked(me.x+dx,me.z))me.x+=dx;
           if(!blocked(me.x,me.z+dz))me.z+=dz;
@@ -790,8 +789,6 @@ function fps(box,onlineMode=false){
       const sn=aim&&wi===4&&!over;
       const fv=sn?awpZoom:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
       sco.style.display=sn?'block':'none';aimMark.style.setProperty('display',sn?'none':'block','important');gun.visible=!sn;
-      const sprinting=!!(keys.shift&&!keys.control&&slideTimer<=0&&((keys.w||keys.a||keys.s||keys.d)));
-      $('fsprint').style.opacity=sprinting?'1':'0';
       cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){
         const now=performance.now();
