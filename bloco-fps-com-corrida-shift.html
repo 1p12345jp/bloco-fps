@@ -183,11 +183,11 @@ function fps(box,onlineMode=false){
     const botBlocked=(x,z)=>blocked(x,z);
 
     const WP=[
-      {n:'M9 Bayonet',melee:1,cd:28,dmg:35},
-      {n:'Pistola',semi:1,cd:16,dmg:22,pel:1,sp:0,mag:12,res:60,rl:60,col:0xffe08a},
-      {n:'AK-47',cd:10,dmg:24,pel:1,sp:.02,mag:30,res:120,rl:90,col:0xffe08a},
-      {n:'Escopeta',semi:1,cd:45,dmg:10,pel:8,sp:.14,mag:6,res:30,rl:110,col:0xffb347},
-      {n:'AWP',semi:1,cd:80,dmg:90,pel:1,sp:0,mag:5,res:20,rl:120,col:0x9be7ff}
+      {n:'M9 Bayonet',melee:1,cd:28,dmg:60},
+      {n:'Pistola',semi:1,cd:16,dmg:35,pel:1,sp:0,mag:12,res:60,rl:60,col:0xffe08a},
+      {n:'AK-47',cd:10,dmg:38,pel:1,sp:.02,mag:30,res:120,rl:90,col:0xffe08a},
+      {n:'Escopeta',semi:1,cd:45,dmg:14,pel:8,sp:.14,mag:6,res:30,rl:110,col:0xffb347},
+      {n:'AWP',semi:1,cd:80,dmg:120,pel:1,sp:0,mag:5,res:20,rl:120,col:0x9be7ff}
     ];
     const MZ=[-.45,-.3,-.4,-.62,-.7];
     let ammo=[];
@@ -410,25 +410,37 @@ function fps(box,onlineMode=false){
     const makeRemotePlayer=(id,name)=>{
       const group=new T.Group();
       const shirt=new T.MeshStandardMaterial({color:0x1769aa,roughness:.72});
+      const sleeve=new T.MeshStandardMaterial({color:0x12558d,roughness:.8});
       const trim=new T.MeshStandardMaterial({color:0x182536,roughness:.8});
       const skin=new T.MeshStandardMaterial({color:0xc98f68,roughness:.9});
       const pants=new T.MeshStandardMaterial({color:0x202b3b,roughness:.86});
       const boot=new T.MeshStandardMaterial({color:0x111820,roughness:.9});
+      const gunMat=new T.MeshStandardMaterial({color:0x171d27,metalness:.55,roughness:.38});
+      const metal=new T.MeshStandardMaterial({color:0x9aa8b8,metalness:.72,roughness:.28});
       const part=(geo,ma,x,y,z)=>{const m=new T.Mesh(geo,ma);m.position.set(x,y,z);group.add(m);return m};
-      const body=part(new T.BoxGeometry(.66,.78,.34),shirt,0,1.22,0);
-      body.material=shirt;
-      part(new T.BoxGeometry(.70,.12,.37),trim,0,.86,0);
-      part(new T.BoxGeometry(.42,.43,.42),skin,0,1.86,0);
-      part(new T.BoxGeometry(.44,.12,.44),trim,0,2.09,0);
-      part(new T.BoxGeometry(.12,.055,.025),trim,-.11,1.88,-.215);
-      part(new T.BoxGeometry(.12,.055,.025),trim,.11,1.88,-.215);
-      for(const x of [-.20,.20]){
-        part(new T.BoxGeometry(.23,.66,.25),pants,x,.40,0);
-        part(new T.BoxGeometry(.24,.16,.34),boot,x,.12,-.045);
-        const arm=part(new T.BoxGeometry(.20,.66,.22),shirt,x<0?-.43:.43,1.28,0);
-        arm.rotation.z=x<0?-.10:.10;
-        part(new T.BoxGeometry(.18,.18,.20),skin,x<0?-.43:.43,.91,0);
+      const body=part(new T.BoxGeometry(.68,.78,.36),shirt,0,1.22,0);
+      part(new T.BoxGeometry(.72,.12,.39),trim,0,.82,0);
+      part(new T.BoxGeometry(.43,.45,.43),skin,0,1.86,0);
+      part(new T.BoxGeometry(.47,.12,.47),trim,0,2.12,0);
+      // Olhos e detalhes frontais do rosto.
+      part(new T.BoxGeometry(.055,.06,.025),trim,-.105,1.90,-.222);
+      part(new T.BoxGeometry(.055,.06,.025),trim,.105,1.90,-.222);
+      // Dois braços completos, com mangas, antebraços e mãos visíveis.
+      for(const side of [-1,1]){
+        const upper=part(new T.BoxGeometry(.25,.43,.28),sleeve,side*.47,1.39,0);
+        upper.rotation.z=side*.10;
+        const fore=part(new T.BoxGeometry(.21,.43,.23),sleeve,side*.43,1.08,-.22);
+        fore.rotation.x=-.28;fore.rotation.z=-side*.12;
+        part(new T.BoxGeometry(.18,.17,.20),skin,side*.40,.83,-.34);
+        part(new T.BoxGeometry(.40,.72,.34),pants,side*.20,.40,0);
+        part(new T.BoxGeometry(.27,.17,.39),boot,side*.20,.10,-.035);
       }
+      // Rifle claramente visível à frente do peito, apontado para a frente do personagem.
+      part(new T.BoxGeometry(.20,.16,.55),gunMat,0,1.30,-.39);
+      part(new T.BoxGeometry(.075,.075,.48),metal,0,1.32,-.86);
+      part(new T.BoxGeometry(.16,.13,.22),gunMat,0,1.27,-.08);
+      part(new T.BoxGeometry(.13,.25,.16),gunMat,0,1.10,-.25);
+      part(new T.BoxGeometry(.10,.09,.15),metal,0,1.40,-.35);
       group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
       sc.add(group);
       const item={group,x:0,y:0,z:0,yaw:0,name};
