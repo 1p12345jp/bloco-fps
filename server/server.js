@@ -6,6 +6,11 @@ const WebSocket = require("ws");
 
 const PORT = Number(process.env.PORT || 3000);
 const MAX_PLAYERS = 8;
+const ROOM_MODES = new Set(["deathmatch", "1v1"]);
+
+function roomCapacity(mode) {
+  return mode === "1v1" ? 2 : MAX_PLAYERS;
+}
 const rooms = new Map();
 const waiting = new Set();
 
@@ -57,7 +62,7 @@ function leaveRoom(ws) {
 function joinRoom(ws, code, isPrivate = true) {
   const room = rooms.get(code);
   if (!room) return send(ws, "error", { message: "Sala não encontrada." });
-  if (room.players.size >= MAX_PLAYERS) return send(ws, "error", { message: "Sala cheia." });
+  if (room.players.size >= room.maxPlayers) return send(ws, "error", { message: room.mode === "1v1" ? "A sala 1v1 já está cheia." : "Sala cheia." });
   leaveRoom(ws);
   room.players.add(ws);
   ws.roomCode = code;
@@ -65,6 +70,8 @@ function joinRoom(ws, code, isPrivate = true) {
   send(ws, "joined_room", {
     code,
     private: room.private,
+    mode: room.mode,
+    maxPlayers: room.maxPlayers,
     hostId: room.hostId,
     players: [...room.players].map(p => ({ id: p.playerId, name: p.playerName }))
   });
@@ -92,11 +99,12 @@ wss.on("connection", ws => {
 
     if (msg.type === "create_room") {
       leaveRoom(ws);
+      const mode = typeof msg.mode === "string" && ROOM_MODES.has(msg.mode) ? msg.mode : "deathmatch";
       const code = roomCode();
-      const room = { private: true, hostId: ws.playerId, players: new Set([ws]) };
+      const room = { private: true, mode, maxPlayers: roomCapacity(mode), hostId: ws.playerId, players: new Set([ws]) };
       rooms.set(code, room);
       ws.roomCode = code;
-      return send(ws, "room_created", { code, hostId: ws.playerId, players: [{ id: ws.playerId, name: ws.playerName }] });
+      return send(ws, "room_created", { code, private: true, mode, maxPlayers: room.maxPlayers, hostId: ws.playerId, players: [{ id: ws.playerId, name: ws.playerName }] });
     }
 
     if (msg.type === "join_room") {
@@ -109,7 +117,7 @@ wss.on("connection", ws => {
       let room = [...rooms.values()].find(r => !r.private && r.players.size < MAX_PLAYERS);
       if (!room) {
         const code = roomCode();
-        room = { private: false, hostId: ws.playerId, players: new Set() };
+        room = { private: false, mode: "deathmatch", maxPlayers: MAX_PLAYERS, hostId: ws.playerId, players: new Set() };
         rooms.set(code, room);
       }
       const code = [...rooms.entries()].find(([, value]) => value === room)[0];
