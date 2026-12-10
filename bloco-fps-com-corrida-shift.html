@@ -580,16 +580,14 @@ function fps(box,onlineMode=false){
         mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
         mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh;
       };
-      // Braços flexionados: cotovelos recuados e antebraços avançando até o rifle.
+      // Braços recolhidos e dobrados, trazendo as duas mãos para o centro da arma.
       const joint=(x,y,z,r,material)=>{const q=new T.Mesh(new T.SphereGeometry(r,10,8),material);q.position.set(x,y,z);q.castShadow=true;q.receiveShadow=true;g.add(q)};
-      // Braço esquerdo: cotovelo bem dobrado para apoiar a parte dianteira.
-      segment([-.53,1.58,.02],[-.43,1.22,.30],.27,.28,shirt);
-      joint(-.43,1.22,.30,.135,shirt);
-      segment([-.43,1.22,.30],[-.16,1.32,.68],.19,.19,skin);
-      // Braço direito: cotovelo dobrado junto ao corpo e mão na empunhadura.
-      segment([.53,1.58,.02],[.40,1.20,.43],.27,.28,shirt);
-      joint(.40,1.20,.43,.135,shirt);
-      segment([.40,1.20,.43],[.16,1.32,.84],.19,.19,skin);
+      segment([-.39,1.55,.01],[-.34,1.28,.25],.25,.25,shirt);
+      joint(-.34,1.28,.25,.12,shirt);
+      segment([-.34,1.28,.25],[-.075,1.30,.53],.17,.17,skin);
+      segment([.39,1.55,.01],[.34,1.28,.25],.25,.25,shirt);
+      joint(.34,1.28,.25,.12,shirt);
+      segment([.34,1.28,.25],[.075,1.30,.53],.17,.17,skin);
       const legs=[limb(.34,.78,.34,leg,-.2,.78),limb(.34,.78,.34,leg,.2,.78)];
        const bootMat=new T.MeshLambertMaterial({color:0x171d27});
        legs.forEach((q,i)=>{cube(.36,.18,.43,bootMat,0,-.69,-.045,q);});
@@ -605,8 +603,8 @@ function fps(box,onlineMode=false){
       botGun(.15,.24,.18,botGunMat,0,1.13,.68);
       botGun(.28,.07,.18,botAccent,0,1.25,.45);
       botGun(.11,.09,.12,botAccent,0,1.47,.52);
-      cube(.18,.14,.18,skin,-.16,1.32,.67);
-      cube(.18,.14,.18,skin,.16,1.32,.84);
+      cube(.14,.12,.15,skin,-.075,1.30,.54);
+      cube(.14,.12,.15,skin,.075,1.30,.54);
       g.position.set(x,0,z);sc.add(g);
       bots.push({m:g,ms:[skin,tor,leg,shirt,face],arms,legs,ph:Math.random()*6,x,z,hp:Math.min(5+wave,12),cd:60+Math.random()*60,s:Math.random()<.5?1:-1,fl:0});
     };
