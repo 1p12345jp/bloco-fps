@@ -59,6 +59,7 @@ function fps(box,onlineMode=false){
   +'<div id=faim style="position:absolute;left:50%;top:50%;z-index:30;color:#fff;transform:translate(-50%,-50%);pointer-events:none;font-size:28px;font-weight:900;text-shadow:0 1px 3px #000,0 0 5px #000">+</div>'
   +'<div id=fhm style=position:absolute;left:50%;top:50%;color:#ff5c7c;transform:translate(-50%,-50%);pointer-events:none;font-size:34px;font-weight:900;display:none>×</div>'
   +'<div id=fdm style=position:absolute;inset:0;background:rgba(255,0,0,.25);pointer-events:none;display:none></div>'
+  +'<div id=fsprint style="position:absolute;inset:0;z-index:25;pointer-events:none;opacity:0;transition:opacity .12s;background:radial-gradient(ellipse at center,transparent 48%,rgba(90,190,255,.10) 72%,rgba(10,25,55,.42) 100%),repeating-linear-gradient(105deg,transparent 0 34px,rgba(180,225,255,.10) 35px,transparent 38px 72px);mix-blend-mode:screen"></div>'
   +'<div id=ftoast style=position:absolute;left:0;right:0;top:14%;color:#fff;font-weight:900;font-size:26px;text-align:center;pointer-events:none></div>'
   +'<div id=fam style=position:absolute;right:12px;bottom:34px;color:#fff;font-weight:700;font-size:20px;pointer-events:none;background:rgba(0,0,0,.35);padding:4px></div>'
   +'<div id=fsl style=position:absolute;left:0;right:0;bottom:8px;color:#fff;font-size:12px;text-align:center;pointer-events:none></div>'
@@ -789,6 +790,8 @@ function fps(box,onlineMode=false){
       const sn=aim&&wi===4&&!over;
       const fv=sn?awpZoom:75;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
       sco.style.display=sn?'block':'none';aimMark.style.setProperty('display',sn?'none':'block','important');gun.visible=!sn;
+      const sprinting=!!(keys.shift&&!keys.control&&slideTimer<=0&&((keys.w||keys.a||keys.s||keys.d)));
+      $('fsprint').style.opacity=sprinting?'1':'0';
       cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){
         const now=performance.now();
