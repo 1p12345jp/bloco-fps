@@ -429,13 +429,13 @@ function fps(box,onlineMode=false){
       // Olhos e detalhes frontais do rosto.
       part(new T.BoxGeometry(.055,.06,.025),trim,-.105,1.90,-.222);
       part(new T.BoxGeometry(.055,.06,.025),trim,.105,1.90,-.222);
-      // Braços posicionados à frente, segurando a arma na altura das mãos.
+      // Braços dobrados para a frente, com as mãos apoiadas na arma.
       for(const side of [-1,1]){
         const upper=part(new T.BoxGeometry(.24,.42,.25),sleeve,side*.43,1.39,-.015);
-        upper.rotation.x=-.28;upper.rotation.z=-side*.12;
-        const fore=part(new T.BoxGeometry(.19,.38,.20),sleeve,side*.29,1.13,-.25);
-        fore.rotation.x=-.55;fore.rotation.z=side*.10;
-        part(new T.BoxGeometry(.15,.14,.16),skin,side*.22,.99,-.43);
+        upper.rotation.x=-.32;upper.rotation.z=-side*.18;
+        const fore=part(new T.BoxGeometry(.19,.38,.20),sleeve,side*.25,1.15,-.32);
+        fore.rotation.x=-.62;fore.rotation.z=side*.06;
+        part(new T.BoxGeometry(.15,.14,.16),skin,side*.12,1.03,-.51);
       }
       // Arma própria de terceira pessoa: silhueta e cor variam conforme a arma equipada.
       const remoteGun=new T.Group();
