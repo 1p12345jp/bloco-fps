@@ -624,7 +624,7 @@ function fps(box,onlineMode=false){
     remotePlayerFactory=(id,name)=>remotePlayers.get(id)||makeRemotePlayer(id,name);
     remotePlayerRemover=id=>{const p=remotePlayers.get(id);if(p){sc.remove(p.group);remotePlayers.delete(id)}};
     const damage=n=>{me.hp-=n;dm=6;$('fhp').textContent=Math.max(0,me.hp)};
-    onlineDamageHandler=n=>{if(!onlineMode||over)return;me.hp=Math.max(0,me.hp-n);dm=8;$('fhp').textContent=me.hp;if(me.hp<=0){over=true;deathReadyAt=performance.now()+5000;upd()}};
+    onlineDamageHandler=n=>{if(!onlineMode||over)return;me.hp=Math.max(0,me.hp-n);dm=8;$('fhp').textContent=me.hp;if(me.hp<=0){over=true;deathReadyAt=performance.now()+5000;if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN)netSocket.send(JSON.stringify({type:'game_event',event:'state',data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:false,alive:false}}));upd()}};
     const hurt=(obj,d)=>{
       let o=obj;while(o.parent&&o.parent!==sc)o=o.parent;
       const b=bots.find(q=>q.m===o);if(b){b.hp-=(obj.userData.head?d*2:d);b.fl=4;hm=6}
@@ -761,7 +761,7 @@ function fps(box,onlineMode=false){
       me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;deathReadyAt=0;msg.dataset.deathState="";wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
       $('fhp').textContent=100;$('fkl').textContent=0;
-      setWeapon(1);if(onlineMode){loadMap(0);curMap=0;me.x=0;me.z=25;bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0';if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){netSocket.send(JSON.stringify({type:'game_event',event:'state',data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:false}}));netSendAt=performance.now();}}else startWave();upd();
+      setWeapon(1);if(onlineMode){loadMap(0);curMap=0;me.x=0;me.z=25;bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0';if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){netSocket.send(JSON.stringify({type:'game_event',event:'state',data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:false,alive:true}}));netSendAt=performance.now();}}else startWave();upd();
     };
 
     const kd=e=>{
@@ -911,7 +911,7 @@ function fps(box,onlineMode=false){
         }
         if(!onlineMode&&next>0){next--;if(next===0)startWave()}
         }
-        if(me.hp<=0&&!over){over=true;if(onlineMode){deathReadyAt=performance.now()+5000;upd()}else upd()}
+        if(me.hp<=0&&!over){over=true;if(onlineMode){deathReadyAt=performance.now()+5000;if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN)netSocket.send(JSON.stringify({type:'game_event',event:'state',data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:false,alive:false}}));upd()}else upd()}
       }
 
       trs.forEach(t=>{t.life--;t.m.material.opacity=t.life/7;if(t.life<=0){sc.remove(t.m);t.m.material.dispose()}});
@@ -935,7 +935,7 @@ function fps(box,onlineMode=false){
       cam.position.set(me.x,(slideTimer>0?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){
         const now=performance.now();
-        if(now-netSendAt>100){netSendAt=now;netSocket.send(JSON.stringify({type:"game_event",event:"state",data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:rt>0}}));}
+        if(now-netSendAt>100){netSendAt=now;netSocket.send(JSON.stringify({type:"game_event",event:"state",data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:rt>0,alive:!over}}));}
         remotePlayers.forEach(p=>{
           p.group.position.x+=(p.x-p.group.position.x)*.35;
           p.group.position.y+=(p.y-p.group.position.y)*.35;
@@ -1012,7 +1012,7 @@ function connectRoom(action, code=""){
       const d=msg.data||{};if(![d.x,d.y,d.z,d.yaw].every(Number.isFinite))return;
       const player=netRoom.players.find(p=>p.id===msg.playerId);
       const remote=remotePlayerFactory?remotePlayerFactory(msg.playerId,player?.name||"Jogador"):null;
-      if(remote){remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;remote.reloading=!!d.reloading;if(Number.isInteger(d.wi)&&d.wi>=0&&d.wi<5&&remote.weaponIndex!==d.wi){remote.weaponIndex=d.wi;remote.setWeapon(d.wi);}}
+      if(remote){remote.group.visible=d.alive!==false;remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;remote.reloading=!!d.reloading;if(Number.isInteger(d.wi)&&d.wi>=0&&d.wi<5&&remote.weaponIndex!==d.wi){remote.weaponIndex=d.wi;remote.setWeapon(d.wi);}}
     }else if(msg.type==="player_joined"&&netRoom){
       netRoom.players.push(msg.player);
       $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
