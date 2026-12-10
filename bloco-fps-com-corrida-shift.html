@@ -308,7 +308,7 @@ function fps(box,onlineMode=false){
         add(sg,wood,0,0,0);
         rounded(.09,.20,.02,0,-.055,.555,gd,.006);
         // Fuzil de jogo inspirado na silhueta clássica de uma AK-47; desenho visual fictício.
-        const woodMat=matc(0x80502b,.78,.08),woodHi=matc(0xa36a38,.72,.06);
+        const woodMat=matc(0x80502b,.78,.08),woodHi2=matc(0xa36a38,.72,.06);
         rounded(.19,.15,.66,0,.015,-.12,dark,.045);                 // receptor
         rounded(.17,.055,.48,0,.105,-.16,mid,.022);                // tampa superior
         rounded(.14,.12,.23,0,.02,-.43,woodMat,.035);              // guarda-mão
@@ -397,15 +397,6 @@ function fps(box,onlineMode=false){
         add(new T.CylinderGeometry(.011,.011,.12,10),matc(steel,.28,.85),.12,.045,.02,0,0,Math.PI/2);
         add(new T.CylinderGeometry(.011,.011,.07,10),matc(steel,.28,.85),.18,.01,.02);
         add(new T.SphereGeometry(.027,12,10),matc(steel,.25,.85),.18,-.035,.02);
-      }
-      // Acabamento adicional:        // Rifle de precisão: corpo longo, cano fino e luneta com lentes destacadas.
-        rounded(.17,.13,.78,0,.015,-.20,dark,.04);rounded(.14,.065,.53,0,.095,-.22,mid,.025);
-        rounded(.105,.18,.17,0,-.12,.12,dark,.025);rounded(.16,.045,.22,0,-.16,.25,mid,.018);
-        cyl(.022,.022,.62,0,.018,-.87,metal);cyl(.035,.035,.10,0,.018,-1.22,dark);
-        rounded(.19,.07,.23,0,.16,-.23,dark,.03);cyl(.064,.064,.24,0,.17,-.23,accent);cyl(.047,.047,.255,0,.17,-.23,light);
-        ring(.068,.012,0,.17,-.36,mid);sphere(.037,0,.17,-.365,0x9cecff,[1,1,.22]);
-        rounded(.18,.025,.18,0,.115,-.31,accent,.01);glow(.08,.009,.08,0,.133,-.31);
-        rounded(.11,.065,.15,0,-.025,.39,mid,.018);
       }
       // Acabamento adicional: trilhos, parafusos, ranhuras e superfícies metálicas.
       const screw=(x,y,z)=>{const q=add(new T.CylinderGeometry(.009,.009,.006,12),matc(light,.24,.82),x,y,z,Math.PI/2,0,0);q.rotation.z=Math.PI/2};
