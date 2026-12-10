@@ -429,7 +429,7 @@ function fps(box,onlineMode=false){
       // Olhos e detalhes frontais do rosto.
       part(new T.BoxGeometry(.055,.06,.025),trim,-.105,1.90,-.222);
       part(new T.BoxGeometry(.055,.06,.025),trim,.105,1.90,-.222);
-      // Braços do personagem remoto: cotovelos junto ao tronco e mãos na empunhadura.
+      // Braço direito segura a empunhadura; esquerdo apoia a parte dianteira da arma.
       const limbBetween=(start,end,width,depth,material)=>{
         const p1=new T.Vector3(...start),p2=new T.Vector3(...end),dir=p2.clone().sub(p1);
         const mesh=new T.Mesh(new T.BoxGeometry(width,dir.length(),depth),material);
@@ -437,15 +437,16 @@ function fps(box,onlineMode=false){
         mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
         group.add(mesh);return mesh;
       };
-      for(const side of [-1,1]){
-        const shoulder=[side*.39,1.48,-.005];
-        const elbow=[side*.32,1.20,-.22];
-        const wrist=[side*.12,1.04,-.46];
-        limbBetween(shoulder,elbow,.25,.25,sleeve);
-        part(new T.SphereGeometry(.12,10,8),sleeve,elbow[0],elbow[1],elbow[2]);
-        limbBetween(elbow,wrist,.17,.18,sleeve);
-        part(new T.BoxGeometry(.14,.13,.16),skin,wrist[0],wrist[1],wrist[2]);
-      }
+      // Braço direito (empunhadura).
+      limbBetween([.34,1.48,0],[.30,1.18,-.18],.25,.25,sleeve);
+      part(new T.SphereGeometry(.12,10,8),sleeve,.30,1.18,-.18);
+      limbBetween([.30,1.18,-.18],[.075,.96,-.43],.17,.18,sleeve);
+      part(new T.BoxGeometry(.15,.13,.16),skin,.075,.96,-.43);
+      // Braço esquerdo (apoio sob a parte dianteira).
+      limbBetween([-.34,1.48,0],[-.30,1.18,-.18],.25,.25,sleeve);
+      part(new T.SphereGeometry(.12,10,8),sleeve,-.30,1.18,-.18);
+      limbBetween([-.30,1.18,-.18],[-.12,1.02,-.72],.17,.18,sleeve);
+      part(new T.BoxGeometry(.15,.13,.16),skin,-.12,1.02,-.72);
       // Arma própria de terceira pessoa: silhueta e cor variam conforme a arma equipada.
       const remoteGun=new T.Group();
       remoteGun.position.set(0,1.02,-.48);
