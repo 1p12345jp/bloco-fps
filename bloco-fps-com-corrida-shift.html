@@ -655,7 +655,7 @@ function fps(box,onlineMode=false){
         const bh=ray.intersectObjects(targets,true);
         if(bh.length&&bh[0].distance<3.2){
           const root=bh[0].object;let top=root;while(top.parent&&top.parent!==sc)top=top.parent;
-          const remote=[...remotePlayers.entries()].find(([,p])=>p.group===top);
+          const remote=[...remotePlayers.entries()].find(([,p])=>{let node=bh[0].object;while(node){if(node===p.group)return true;node=node.parent;}return false;});
           if(remote&&netSocket&&netSocket.readyState===WebSocket.OPEN)netSocket.send(JSON.stringify({type:'game_event',event:'damage',data:{targetId:remote[0],amount:w.dmg}}));
           else hurt(bh[0].object,w.dmg);
         }
@@ -678,7 +678,7 @@ function fps(box,onlineMode=false){
         if(wh.length)end=wh[0].point.clone();
         if(bh.length&&bh[0].distance<wd){
           end=bh[0].point.clone();let top=bh[0].object;while(top.parent&&top.parent!==sc)top=top.parent;
-          const remote=[...remotePlayers.entries()].find(([,p])=>p.group===top);
+          const remote=[...remotePlayers.entries()].find(([,p])=>{let node=bh[0].object;while(node){if(node===p.group)return true;node=node.parent;}return false;});
           if(remote&&netSocket&&netSocket.readyState===WebSocket.OPEN)netSocket.send(JSON.stringify({type:'game_event',event:'damage',data:{targetId:remote[0],amount:w.dmg}}));
           else hurt(bh[0].object,w.dmg);
         }
