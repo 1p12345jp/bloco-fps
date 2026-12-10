@@ -415,8 +415,6 @@ function fps(box,onlineMode=false){
       const skin=new T.MeshStandardMaterial({color:0xc98f68,roughness:.9});
       const pants=new T.MeshStandardMaterial({color:0x202b3b,roughness:.86});
       const boot=new T.MeshStandardMaterial({color:0x111820,roughness:.9});
-      const gunMat=new T.MeshStandardMaterial({color:0x171d27,metalness:.55,roughness:.38});
-      const metal=new T.MeshStandardMaterial({color:0x9aa8b8,metalness:.72,roughness:.28});
       const part=(geo,ma,x,y,z)=>{const m=new T.Mesh(geo,ma);m.position.set(x,y,z);group.add(m);return m};
       const body=part(new T.BoxGeometry(.68,.78,.36),shirt,0,1.22,0);
       part(new T.BoxGeometry(.72,.12,.39),trim,0,.82,0);
@@ -435,15 +433,22 @@ function fps(box,onlineMode=false){
         part(new T.BoxGeometry(.40,.72,.34),pants,side*.20,.40,0);
         part(new T.BoxGeometry(.27,.17,.39),boot,side*.20,.10,-.035);
       }
-      // Rifle claramente visível à frente do peito, apontado para a frente do personagem.
-      part(new T.BoxGeometry(.20,.16,.55),gunMat,0,1.30,-.39);
-      part(new T.BoxGeometry(.075,.075,.48),metal,0,1.32,-.86);
-      part(new T.BoxGeometry(.16,.13,.22),gunMat,0,1.27,-.08);
-      part(new T.BoxGeometry(.13,.25,.16),gunMat,0,1.10,-.25);
-      part(new T.BoxGeometry(.10,.09,.15),metal,0,1.40,-.35);
+      // A arma em terceira pessoa usa o mesmo modelo/skin da arma selecionada pelo jogador.
+      const remoteGun=new T.Group();
+      remoteGun.scale.setScalar(.48);
+      remoteGun.position.set(.02,1.02,-.34);
+      group.add(remoteGun);
+      const equipRemoteWeapon=index=>{
+        while(remoteGun.children.length)remoteGun.remove(remoteGun.children[0]);
+        const model=mkGun(Number.isInteger(index)&&index>=0&&index<WP.length?index:1);
+        model.scale.setScalar(1);
+        model.rotation.set(0,0,0);
+        remoteGun.add(model);
+      };
+      equipRemoteWeapon(1);
       group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
       sc.add(group);
-      const item={group,x:0,y:0,z:0,yaw:0,name};
+      const item={group,x:0,y:0,z:0,yaw:0,name,weaponIndex:1,setWeapon:equipRemoteWeapon};
       remotePlayers.set(id,item);return item;
     };
     remotePlayerFactory=(id,name)=>remotePlayers.get(id)||makeRemotePlayer(id,name);
@@ -754,7 +759,7 @@ function fps(box,onlineMode=false){
       cam.position.set(me.x,((keys.control||slideTimer>0)?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){
         const now=performance.now();
-        if(now-netSendAt>100){netSendAt=now;netSocket.send(JSON.stringify({type:"game_event",event:"state",data:{x:me.x,y:me.y,z:me.z,yaw,pitch}}));}
+        if(now-netSendAt>100){netSendAt=now;netSocket.send(JSON.stringify({type:"game_event",event:"state",data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi}}));}
         remotePlayers.forEach(p=>{
           p.group.position.x+=(p.x-p.group.position.x)*.35;
           p.group.position.y+=(p.y-p.group.position.y)*.35;
@@ -831,7 +836,7 @@ function connectRoom(action, code=""){
       const d=msg.data||{};if(![d.x,d.y,d.z,d.yaw].every(Number.isFinite))return;
       const player=netRoom.players.find(p=>p.id===msg.playerId);
       const remote=remotePlayerFactory?remotePlayerFactory(msg.playerId,player?.name||"Jogador"):null;
-      if(remote){remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;}
+      if(remote){remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;if(Number.isInteger(d.wi)&&d.wi>=0&&d.wi<5&&remote.weaponIndex!==d.wi){remote.weaponIndex=d.wi;remote.setWeapon(d.wi);}}
     }else if(msg.type==="player_joined"&&netRoom){
       netRoom.players.push(msg.player);
       $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
