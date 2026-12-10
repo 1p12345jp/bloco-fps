@@ -423,27 +423,54 @@ function fps(box,onlineMode=false){
       // Olhos e detalhes frontais do rosto.
       part(new T.BoxGeometry(.055,.06,.025),trim,-.105,1.90,-.222);
       part(new T.BoxGeometry(.055,.06,.025),trim,.105,1.90,-.222);
-      // Dois braços completos, com mangas, antebraços e mãos visíveis.
+      // Braços posicionados à frente, segurando a arma na altura das mãos.
       for(const side of [-1,1]){
-        const upper=part(new T.BoxGeometry(.25,.43,.28),sleeve,side*.47,1.39,0);
-        upper.rotation.z=side*.10;
-        const fore=part(new T.BoxGeometry(.21,.43,.23),sleeve,side*.43,1.08,-.22);
-        fore.rotation.x=-.28;fore.rotation.z=-side*.12;
-        part(new T.BoxGeometry(.18,.17,.20),skin,side*.40,.83,-.34);
-        part(new T.BoxGeometry(.40,.72,.34),pants,side*.20,.40,0);
-        part(new T.BoxGeometry(.27,.17,.39),boot,side*.20,.10,-.035);
+        const upper=part(new T.BoxGeometry(.24,.42,.25),sleeve,side*.43,1.39,-.015);
+        upper.rotation.x=-.28;upper.rotation.z=-side*.12;
+        const fore=part(new T.BoxGeometry(.19,.38,.20),sleeve,side*.29,1.13,-.25);
+        fore.rotation.x=-.55;fore.rotation.z=side*.10;
+        part(new T.BoxGeometry(.15,.14,.16),skin,side*.22,.99,-.43);
       }
-      // A arma em terceira pessoa usa o mesmo modelo/skin da arma selecionada pelo jogador.
+      // Arma própria de terceira pessoa: silhueta e cor variam conforme a arma equipada.
       const remoteGun=new T.Group();
-      remoteGun.scale.setScalar(.48);
-      remoteGun.position.set(.02,1.02,-.34);
+      remoteGun.position.set(0,1.02,-.48);
       group.add(remoteGun);
+      const accentColors=[0x9aa4b0,0xc6a15b,0x3d91d9,0xd18a42,0x8fc5df];
+      const addGunPart=(geo,material,x,y,z)=>{const m=new T.Mesh(geo,material);m.position.set(x,y,z);remoteGun.add(m);return m};
       const equipRemoteWeapon=index=>{
         while(remoteGun.children.length)remoteGun.remove(remoteGun.children[0]);
-        const model=mkGun(Number.isInteger(index)&&index>=0&&index<WP.length?index:1);
-        model.scale.setScalar(1);
-        model.rotation.set(0,0,0);
-        remoteGun.add(model);
+        index=Number.isInteger(index)&&index>=0&&index<WP.length?index:1;
+        const darkMat=new T.MeshStandardMaterial({color:0x202735,metalness:.42,roughness:.48});
+        const metalMat=new T.MeshStandardMaterial({color:0x737f91,metalness:.72,roughness:.28});
+        const accentMat=new T.MeshStandardMaterial({color:accentColors[index],metalness:.48,roughness:.34});
+        const box=(w,h,d,x,y,z,ma=darkMat)=>addGunPart(new T.BoxGeometry(w,h,d),ma,x,y,z);
+        if(index===0){
+          box(.10,.10,.42,0,0,-.08,metalMat);
+          box(.13,.08,.18,0,-.02,.18,darkMat);
+          box(.035,.035,.16,0,.055,-.08,accentMat);
+        }else if(index===1){
+          box(.16,.13,.28,0,0,-.02,darkMat);
+          box(.055,.10,.18,0,-.09,.04,metalMat);
+          box(.06,.07,.12,0,.095,-.04,accentMat);
+          box(.055,.05,.20,0,.015,-.24,metalMat);
+        }else if(index===2){
+          box(.17,.15,.48,0,0,-.03,darkMat);
+          box(.065,.07,.43,0,.025,-.39,metalMat);
+          box(.12,.22,.13,0,-.17,.02,darkMat);
+          box(.08,.045,.18,0,.10,-.08,accentMat);
+        }else if(index===3){
+          box(.22,.17,.34,0,0,-.02,darkMat);
+          box(.16,.12,.30,0,.015,-.30,metalMat);
+          box(.12,.22,.16,0,-.16,.02,darkMat);
+          box(.18,.07,.10,0,.11,-.04,accentMat);
+        }else{
+          box(.18,.16,.52,0,0,-.05,darkMat);
+          box(.07,.07,.48,0,.02,-.43,metalMat);
+          box(.12,.22,.13,0,-.17,.02,darkMat);
+          box(.10,.06,.18,0,.11,-.10,accentMat);
+          box(.08,.06,.12,0,.13,-.25,metalMat);
+        }
+        remoteGun.userData.weaponIndex=index;
       };
       equipRemoteWeapon(1);
       group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
