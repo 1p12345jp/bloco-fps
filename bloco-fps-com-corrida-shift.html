@@ -42,6 +42,11 @@ main{padding:12px}
     <div style="display:grid;gap:12px">
       <input id="playerName" maxlength="18" placeholder="Seu nome (opcional)" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
       <button id="publicBtn" style="padding:14px;border:0;border-radius:10px;background:#168bff;color:white;font-size:16px;font-weight:700;cursor:pointer">Partida pública</button>
+      <label for="privateMode" style="text-align:left;color:#c6d6eb;font-size:14px">Modo da partida privada</label>
+      <select id="privateMode" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
+        <option value="deathmatch">Mata-mata</option>
+        <option value="1v1">1v1</option>
+      </select>
       <button id="createRoomBtn" style="padding:14px;border:1px solid #22d3ee;border-radius:10px;background:#123047;color:#eafaff;font-size:16px;font-weight:700;cursor:pointer">Criar sala privada</button>
       <input id="roomCodeInput" maxlength="6" placeholder="Código da sala" style="padding:13px;text-transform:uppercase;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:18px;text-align:center;letter-spacing:4px">
       <button id="joinRoomBtn" style="padding:14px;border:1px solid #22d3ee;border-radius:10px;background:#123047;color:#eafaff;font-size:16px;font-weight:700;cursor:pointer">Entrar com código</button>
@@ -512,10 +517,11 @@ function fps(box,onlineMode=false){
     };
     const makeRemotePlayer=(id,name)=>{
       const group=new T.Group();
-      const shirt=new T.MeshStandardMaterial({color:0x1769aa,roughness:.72});
-      const sleeve=new T.MeshStandardMaterial({color:0x12558d,roughness:.8});
+      const shirt=new T.MeshStandardMaterial({color:0xd71920,roughness:.72});
+      const sleeve=new T.MeshStandardMaterial({color:0xc9151c,roughness:.8});
       const trim=new T.MeshStandardMaterial({color:0x182536,roughness:.8});
       const skin=new T.MeshStandardMaterial({color:0xc98f68,roughness:.9});
+      const hair=new T.MeshStandardMaterial({color:0x513018,roughness:.95});
       const pants=new T.MeshStandardMaterial({color:0x202b3b,roughness:.86});
       const boot=new T.MeshStandardMaterial({color:0x111820,roughness:.9});
       const part=(geo,ma,x,y,z)=>{const m=new T.Mesh(geo,ma);m.position.set(x,y,z);group.add(m);return m};
@@ -528,7 +534,10 @@ function fps(box,onlineMode=false){
         part(new T.BoxGeometry(.28,.13,.40),boot,side*.19,.045,-.075);
       }
       part(new T.BoxGeometry(.43,.45,.43),skin,0,1.86,0);
-      part(new T.BoxGeometry(.47,.12,.47),trim,0,2.12,0);
+      part(new T.BoxGeometry(.47,.15,.48),hair,0,2.105,-.015);
+      part(new T.BoxGeometry(.16,.20,.45),hair,-.15,2.02,-.005);
+      part(new T.BoxGeometry(.16,.20,.45),hair,.15,2.02,-.005);
+      part(new T.BoxGeometry(.47,.07,.47),trim,0,2.18,0);
       // Olhos e detalhes frontais do rosto.
       part(new T.BoxGeometry(.055,.06,.025),trim,-.105,1.90,-.222);
       part(new T.BoxGeometry(.055,.06,.025),trim,.105,1.90,-.222);
@@ -671,7 +680,7 @@ function fps(box,onlineMode=false){
       if(a.m<=0)startReload();hud();
     };
 
-    const SKIN=[0xf4d03f,0xf4d03f,0xe0ac69,0xc68642],TOR=[0x2e7bd6,0xd9455f,0x2ea84f,0x7c5cff,0xf08a24],LEG=[0x202b3b,0x26364b,0x30343d,0x3b332d];
+    const SKIN=[0xc98f68],TOR=[0xd71920],LEG=[0x171d27];
     const pick=a=>a[Math.random()*a.length|0],hx=c=>'#'+c.toString(16).padStart(6,'0');
     const fcache={},scache={};
     const faceT=sk=>{
@@ -692,6 +701,10 @@ function fps(box,onlineMode=false){
       const cube=(w,h,d,m,px,py,pz,par)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(px,py,pz);q.castShadow=true;q.receiveShadow=true;(par||g).add(q);return q};
       cube(.8,.8,.4,[tor,tor,tor,tor,shirt,tor],0,1.2,0);
       const head=cube(.5,.5,.5,[skin,skin,skin,skin,face,skin],0,1.85,0);head.userData.head=true;
+      const hairMat=new T.MeshLambertMaterial({color:0x513018});
+      cube(.53,.15,.53,hairMat,0,2.13,0);
+      cube(.18,.20,.48,hairMat,-.17,2.04,0);
+      cube(.18,.20,.48,hairMat,.17,2.04,0);
       const limb=(w,h,d,m,px,py)=>{const q=new T.Group();q.position.set(px,py,0);g.add(q);cube(w,h,d,m,0,-h/2,0,q);return q};
       const arms=[];
       const segment=(a,b,width,depth,material)=>{
@@ -973,7 +986,7 @@ function connectRoom(action, code=""){
   socket.addEventListener("open",()=>{
     const name=$("playerName").value.trim()||"Jogador";
     socket.send(JSON.stringify({type:"set_name",name}));
-    socket.send(JSON.stringify(action==="public"?{type:"find_public"}:action==="create"?{type:"create_room"}:{type:"join_room",code}));
+    socket.send(JSON.stringify(action==="public"?{type:"find_public"}:action==="create"?{type:"create_room",mode:$("privateMode").value}:{type:"join_room",code}));
   });
   socket.addEventListener("message",event=>{
     let msg;try{msg=JSON.parse(event.data);}catch{return;}
