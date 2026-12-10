@@ -550,7 +550,7 @@ function fps(box,onlineMode=false){
       if(a.m<=0)startReload();hud();
     };
 
-    const SKIN=[0xf4d03f,0xf4d03f,0xe0ac69,0xc68642],TOR=[0x2e7bd6,0xd9455f,0x2ea84f,0x7c5cff,0xf08a24],LEG=[0x3da35d,0x2b3a67,0x5a7a2a,0x7a4a2a];
+    const SKIN=[0xf4d03f,0xf4d03f,0xe0ac69,0xc68642],TOR=[0x2e7bd6,0xd9455f,0x2ea84f,0x7c5cff,0xf08a24],LEG=[0x202b3b,0x26364b,0x30343d,0x3b332d];
     const pick=a=>a[Math.random()*a.length|0],hx=c=>'#'+c.toString(16).padStart(6,'0');
     const fcache={},scache={};
     const faceT=sk=>{
@@ -590,7 +590,9 @@ function fps(box,onlineMode=false){
       segment([.53,1.58,.02],[.40,1.20,.43],.27,.28,shirt);
       joint(.40,1.20,.43,.135,shirt);
       segment([.40,1.20,.43],[.16,1.32,.84],.19,.19,skin);
-      const legs=[limb(.4,.8,.4,leg,-.2,.8),limb(.4,.8,.4,leg,.2,.8)];
+      const legs=[limb(.34,.78,.34,leg,-.2,.78),limb(.34,.78,.34,leg,.2,.78)];
+       const bootMat=new T.MeshLambertMaterial({color:0x171d27});
+       legs.forEach((q,i)=>{cube(.36,.18,.43,bootMat,0,-.69,-.045,q);});
       const botGunMat=new T.MeshStandardMaterial({color:0x151b25,metalness:.55,roughness:.4});
       const botMetal=new T.MeshStandardMaterial({color:0x9aa8bb,metalness:.7,roughness:.3});
       const botAccent=new T.MeshStandardMaterial({color:0x168bff,emissive:0x06305c,roughness:.35});
