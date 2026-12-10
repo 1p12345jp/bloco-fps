@@ -470,21 +470,29 @@ function fps(box,onlineMode=false){
           box(.06,.07,.12,0,.095,-.04,accentMat);
           box(.055,.05,.20,0,.015,-.24,metalMat);
         }else if(index===2){
-          box(.17,.15,.48,0,0,-.03,darkMat);
-          box(.065,.07,.43,0,.025,-.39,metalMat);
-          box(.12,.22,.13,0,-.17,.02,darkMat);
-          box(.08,.045,.18,0,.10,-.08,accentMat);
+          // AK-47 de terceira pessoa: coronha, corpo, guarda-mão, carregador e cano.
+          box(.17,.15,.42,0,0,-.08,darkMat);
+          box(.14,.09,.27,0,.015,-.37,accentMat);
+          box(.07,.055,.58,0,.025,-.67,metalMat);
+          box(.12,.23,.14,0,-.17,-.02,darkMat);
+          box(.14,.09,.30,0,-.015,.31,accentMat);
+          box(.16,.035,.17,0,-.075,.36,metalMat);
+          box(.07,.08,.12,0,.12,-.16,metalMat);
         }else if(index===3){
           box(.22,.17,.34,0,0,-.02,darkMat);
           box(.16,.12,.30,0,.015,-.30,metalMat);
           box(.12,.22,.16,0,-.16,.02,darkMat);
           box(.18,.07,.10,0,.11,-.04,accentMat);
         }else{
-          box(.18,.16,.52,0,0,-.05,darkMat);
-          box(.07,.07,.48,0,.02,-.43,metalMat);
-          box(.12,.22,.13,0,-.17,.02,darkMat);
-          box(.10,.06,.18,0,.11,-.10,accentMat);
-          box(.08,.06,.12,0,.13,-.25,metalMat);
+          // AWP de terceira pessoa: corpo longo, cano, coronha e luneta visível.
+          box(.19,.16,.48,0,0,-.02,darkMat);
+          box(.065,.065,.72,0,.015,-.58,metalMat);
+          box(.13,.22,.15,0,-.16,.25,darkMat);
+          box(.16,.08,.25,0,-.01,.32,accentMat);
+          box(.055,.10,.42,0,.13,-.12,darkMat);
+          box(.13,.10,.16,0,.19,-.12,metalMat);
+          box(.13,.10,.16,0,.19,-.40,metalMat);
+          box(.07,.05,.20,0,.19,-.26,accentMat);
         }
         remoteGun.userData.weaponIndex=index;
       };
@@ -803,7 +811,7 @@ function fps(box,onlineMode=false){
       cam.position.set(me.x,(slideTimer>0?1.0:1.6)+me.y,me.z);cam.rotation.y=yaw;cam.rotation.x=pitch;
       if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){
         const now=performance.now();
-        if(now-netSendAt>100){netSendAt=now;netSocket.send(JSON.stringify({type:"game_event",event:"state",data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi}}));}
+        if(now-netSendAt>100){netSendAt=now;netSocket.send(JSON.stringify({type:"game_event",event:"state",data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:rt>0}}));}
         remotePlayers.forEach(p=>{
           p.group.position.x+=(p.x-p.group.position.x)*.35;
           p.group.position.y+=(p.y-p.group.position.y)*.35;
@@ -880,7 +888,7 @@ function connectRoom(action, code=""){
       const d=msg.data||{};if(![d.x,d.y,d.z,d.yaw].every(Number.isFinite))return;
       const player=netRoom.players.find(p=>p.id===msg.playerId);
       const remote=remotePlayerFactory?remotePlayerFactory(msg.playerId,player?.name||"Jogador"):null;
-      if(remote){remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;if(Number.isInteger(d.wi)&&d.wi>=0&&d.wi<5&&remote.weaponIndex!==d.wi){remote.weaponIndex=d.wi;remote.setWeapon(d.wi);}}
+      if(remote){remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;remote.reloading=!!d.reloading;if(Number.isInteger(d.wi)&&d.wi>=0&&d.wi<5&&remote.weaponIndex!==d.wi){remote.weaponIndex=d.wi;remote.setWeapon(d.wi);}}
     }else if(msg.type==="player_joined"&&netRoom){
       netRoom.players.push(msg.player);
       $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
