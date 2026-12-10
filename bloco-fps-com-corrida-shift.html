@@ -261,11 +261,26 @@ function fps(box,onlineMode=false){
         k.position.set(.19,-.13,-.17);k.rotation.set(.12,0,.2);
         g.add(k);
       }else if(i===1){
-        // Pistola compacta: ferrolho arredondado, empunhadura inclinada e cano metálico.
-        rounded(.16,.12,.31,0,.025,-.12,mid,.045);rounded(.145,.045,.22,0,.095,-.16,dark,.018);
-        rounded(.105,.19,.14,0,-.12,.075,dark,.035);rounded(.09,.045,.12,0,-.225,.085,mid,.018);
-        cyl(.027,.027,.22,0,.025,-.37,metal);ring(.03,.009,0,.025,-.47,light);
-        rounded(.12,.018,.075,0,.125,-.15,accent,.008);glow(.065,.009,.045,0,.138,-.15);
+        // Pistola de jogo estilo Desert Eagle: silhueta grande e angular, acabamento metálico.
+        // Peça cenográfica não funcional, criada apenas para o visual em primeira pessoa.
+        const steelD=matc(0x303844,.3,.82),steelL=matc(0x8995a4,.26,.88),gripD=matc(0x171b22,.78,.12);
+        rounded(.205,.145,.39,0,.035,-.12,steelD,.025);
+        rounded(.19,.075,.34,0,.118,-.14,steelL,.012);
+        rounded(.17,.025,.29,0,.16,-.14,steelD,.006);
+        rounded(.145,.16,.17,0,-.105,.105,gripD,.025);
+        rounded(.13,.025,.145,0,-.19,.105,steelD,.009);
+        for(let n=0;n<5;n++)rounded(.135,.009,.018,0,-.17+n*.027,.105,steelL,.003);
+        rounded(.075,.12,.12,0,-.105,.015,steelD,.012);
+        add(new T.TorusGeometry(.065,.009,8,20,Math.PI),matc(0x9aa6b5,.3,.8),0,-.075,-.005,0,0,Math.PI);
+        rounded(.13,.025,.09,0,.055,-.39,steelL,.008);
+        rounded(.16,.035,.055,0,.045,-.405,steelD,.008);
+        rounded(.035,.075,.035,0,.09,-.32,steelL,.006);
+        rounded(.045,.018,.09,0,.145,-.13,accent,.005);
+        glow(.025,.008,.045,0,.157,-.13);
+        for(const x of [-.088,.088]){
+          sphere(.009,x,.055,-.18,0xc6d0dc,[1,.6,1]);
+          rounded(.008,.012,.22,x,.085,-.14,0x202630,.002);
+        }
         sphere(.012,.075,.055,-.12,light,[1,.7,1]);
       }else if(i===2){
         // AK detalhada do arquivo enviado: madeira, receptor, carregador curvo e cano.
