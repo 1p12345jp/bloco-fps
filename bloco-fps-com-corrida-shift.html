@@ -1011,9 +1011,12 @@ let remotePlayerRemover=null, onlineDamageHandler=null;
 const ACCOUNT_KEY="blocoFPSAccountsV1";
 const CURRENT_KEY="blocoFPSCurrentUser";
 const CASH_KEY="blocoFPSMoney";
-function getCash(){return Math.max(0,Number(localStorage.getItem(CASH_KEY)||0)||0);}
+function walletKey(){return CASH_KEY+"_"+(localStorage.getItem(CURRENT_KEY)||"guest").toLowerCase();}
+function getCash(){return Math.max(0,Number(localStorage.getItem(walletKey())||0)||0);}
 function refreshCash(){const el=$("fcash");if(el)el.textContent=getCash().toLocaleString("pt-BR");}
-function addCash(amount){const value=getCash()+amount;localStorage.setItem(CASH_KEY,String(value));refreshCash();const el=$("ftoast");if(el){el.textContent="+"+amount+" moedas";el.style.color="#ffd700";setTimeout(()=>{if(el.textContent==="+"+amount+" moedas")el.textContent="";},1300);}}
+function addCash(amount){const value=getCash()+amount;localStorage.setItem(walletKey(),String(value));refreshCash();const el=$("ftoast");if(el){el.textContent="+"+amount+" moedas";el.style.color="#ffd700";setTimeout(()=>{if(el.textContent==="+"+amount+" moedas")el.textContent="";},1300);}}
+const oldCash=Number(localStorage.getItem(CASH_KEY)||0)||0;
+if(oldCash>0&&!localStorage.getItem(walletKey())){localStorage.setItem(walletKey(),String(oldCash));localStorage.removeItem(CASH_KEY);}
 refreshCash();
 function authNotice(message,color="#ffd27a"){ $("authNotice").textContent=message;$("authNotice").style.color=color; }
 function readAccounts(){try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"{}")}catch{return {}}}
@@ -1026,12 +1029,14 @@ function showLoggedIn(nick){
   $("openLoginBtn").style.display="none";
   $("accountBar").style.display="flex";
   $("accountNick").textContent=nick;
+  refreshCash();
   $("menu").style.display="block";
 }
 function showLoggedOut(){
   $("authPanel").style.display="none";
   $("openLoginBtn").style.display="inline-block";
   $("accountBar").style.display="none";
+  refreshCash();
   $("menu").style.display="block";
   $("multiMenu").style.display="none";
   $("gameArea").style.display="none";
