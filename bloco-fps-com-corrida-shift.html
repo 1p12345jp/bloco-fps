@@ -33,7 +33,7 @@ main{padding:12px}
     <p style="color:#a9bad4;margin:0 0 18px">Entre ou crie sua conta para jogar.</p>
     <div style="display:grid;gap:10px">
       <input id="authNick" maxlength="18" autocomplete="username" placeholder="Nick" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
-      <input id="authEmail" type="email" maxlength="120" autocomplete="email" placeholder="E-mail" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px"><input id="authPass" type="password" maxlength="64" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
+      <input id="authEmail" type="email" maxlength="120" autocomplete="email" placeholder="E-mail (opcional)" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px"><input id="authPass" type="password" maxlength="64" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
       <button id="loginBtn" style="padding:13px;border:0;border-radius:10px;background:#168bff;color:white;font-size:16px;font-weight:700;cursor:pointer">Entrar</button>
       <button id="registerBtn" style="padding:13px;border:1px solid #22d3ee;border-radius:10px;background:#123047;color:#eafaff;font-size:16px;font-weight:700;cursor:pointer">Criar conta</button>
     </div>
@@ -1060,15 +1060,16 @@ function showLoggedOut(){
 async function authenticate(create){
   const nick=$("authNick").value.trim(), email=$("authEmail").value.trim(), pass=$("authPass").value;
   if(!/^[A-Za-z0-9_]{3,18}$/.test(nick)){authNotice("Use um nick de 3 a 18 caracteres: letras, números ou _.","#ff8b8b");return;}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authNotice("Digite um e-mail válido.","#ff8b8b");return;}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authNotice("Digite um e-mail válido ou deixe em branco.","#ff8b8b");return;}
   if(pass.length<6){authNotice("A senha precisa ter pelo menos 6 caracteres.","#ff8b8b");return;}
+  const accountEmail=email||(`${nick.toLowerCase()}@accounts.bloco-fps.invalid`);
   $("loginBtn").disabled=$("registerBtn").disabled=true;
   try{
     const data=create
-      ?await supabaseAuth("signup",{email,password:pass,data:{username:nick}})
-      :await supabaseAuth("token?grant_type=password",{email,password:pass});
+      ?await supabaseAuth("signup",{email:accountEmail,password:pass,data:{username:nick}})
+      :await supabaseAuth("token?grant_type=password",{email:accountEmail,password:pass});
     if(!data.access_token){
-      authNotice("Cadastro recebido! Confira seu e-mail para confirmar a conta.");
+      authNotice(email?"Cadastro recebido! Confira seu e-mail para confirmar a conta.":"Cadastro recebido! Peça ao administrador para desativar a confirmação de e-mail no Supabase.");
       return;
     }
     saveSession(data);$("authPass").value="";authNotice("");
