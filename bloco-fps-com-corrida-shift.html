@@ -22,12 +22,13 @@ main{padding:12px}
 </style>
 </head>
 <body>
-<header>
+<header style="position:relative">
+  <button id="openLoginBtn" style="position:absolute;right:16px;top:14px;padding:9px 15px;border:1px solid #22d3ee;border-radius:9px;background:#123047;color:#eafaff;font-weight:700;cursor:pointer">🔐 Login</button>
   <h1>🎯 BLOCO FPS</h1>
   <p>Sobreviva às ondas de bots e escolha suas armas.</p>
 </header>
 <main>
-  <section id="authPanel" style="max-width:420px;margin:24px auto;padding:26px 20px;background:#111d30;border:1px solid #31547e;border-radius:18px">
+  <section id="authPanel" style="display:none;max-width:420px;margin:24px auto;padding:26px 20px;background:#111d30;border:1px solid #31547e;border-radius:18px">
     <h2 style="margin:0 0 8px;color:#fff">🔐 Conta BLOCO FPS</h2>
     <p style="color:#a9bad4;margin:0 0 18px">Entre ou crie sua conta para jogar.</p>
     <div style="display:grid;gap:10px">
@@ -38,6 +39,7 @@ main{padding:12px}
     </div>
     <p id="authNotice" style="color:#ffd27a;margin:14px 0 0;font-size:13px;min-height:20px"></p>
     <p style="font-size:11px;color:#8194ad;margin:8px 0 0">Esta versão salva a conta somente neste navegador e dispositivo.</p>
+    <button id="closeLoginBtn" style="margin-top:12px;padding:9px 15px;border:1px solid #52647c;border-radius:8px;background:transparent;color:#d8e4f5;cursor:pointer">Continuar sem login</button>
   </section>
   <div id="accountBar" style="display:none;max-width:560px;margin:8px auto;padding:10px 14px;background:#101a2b;border:1px solid #28466c;border-radius:10px;display:none;align-items:center;justify-content:space-between;gap:12px">
     <span style="color:#c6d6eb">Logado: <b id="accountNick"></b></span>
@@ -1006,14 +1008,16 @@ async function passwordHash(value){
 }
 function showLoggedIn(nick){
   $("authPanel").style.display="none";
+  $("openLoginBtn").style.display="none";
   $("accountBar").style.display="flex";
   $("accountNick").textContent=nick;
   $("menu").style.display="block";
 }
 function showLoggedOut(){
-  $("authPanel").style.display="block";
+  $("authPanel").style.display="none";
+  $("openLoginBtn").style.display="inline-block";
   $("accountBar").style.display="none";
-  $("menu").style.display="none";
+  $("menu").style.display="block";
   $("multiMenu").style.display="none";
   $("gameArea").style.display="none";
   if(gameCleanup){gameCleanup();gameCleanup=null;}
@@ -1038,6 +1042,8 @@ async function authenticate(create){
   authNotice("");
   showLoggedIn(nick);
 }
+$("openLoginBtn").addEventListener("click",()=>{$("authPanel").style.display="block";$("authNotice").textContent="";});
+$("closeLoginBtn").addEventListener("click",()=>{$("authPanel").style.display="none";});
 $("loginBtn").addEventListener("click",()=>authenticate(false));
 $("registerBtn").addEventListener("click",()=>authenticate(true));
 $("authPass").addEventListener("keydown",e=>{if(e.key==="Enter")authenticate(false)});
