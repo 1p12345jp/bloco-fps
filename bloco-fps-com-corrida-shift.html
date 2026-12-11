@@ -195,7 +195,6 @@ function fps(box,onlineMode=false){
         const doorL=[-1.8,3.6,-12.8],doorR=[1.8,3.6,-12.8];
         // Frente dividida em três partes para deixar a porta realmente aberta.
         addTri(L,P,doorL,stoneAlt);addTri(P,R,doorR,stone);addTri(P,doorL,doorR,stoneAlt);
-        addTri(LB,LB,P,stone); // face posterior é completada abaixo.
         addTri(LB,RB,P,stoneAlt);
         addTri(LB,L,P,stone);
         addTri(R,RB,P,stoneAlt);
