@@ -997,6 +997,9 @@ function fps(box,onlineMode=false){
   return()=>{run=false;cleanup()};
 }
 
+let gameCleanup=null;
+let netSocket=null, netRoom=null, netMode=null, netConnecting=false, netPlayerId=null, remotePlayerFactory=null;
+let remotePlayerRemover=null, onlineDamageHandler=null;
 const ACCOUNT_KEY="blocoFPSAccountsV1";
 const CURRENT_KEY="blocoFPSCurrentUser";
 function authNotice(message,color="#ffd27a"){ $("authNotice").textContent=message;$("authNotice").style.color=color; }
@@ -1051,9 +1054,6 @@ const savedNick=localStorage.getItem(CURRENT_KEY);
 if(savedNick&&readAccounts()[savedNick.toLowerCase()])showLoggedIn(savedNick);
 else showLoggedOut();
 
-let gameCleanup=null;
-let netSocket=null, netRoom=null, netMode=null, netConnecting=false, netPlayerId=null, remotePlayerFactory=null;
-let remotePlayerRemover=null, onlineDamageHandler=null;
 const SERVER_URL="wss://bloco-fps-multiplayer.onrender.com";
 function netStatus(message,color="#ffd27a"){
   $("multiNotice").textContent=message;
