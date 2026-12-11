@@ -46,11 +46,12 @@ const server = http.createServer(async (req, res) => {
       const walletRes = await fetch(SUPABASE_URL + "/rest/v1/wallets?user_id=eq." + encodeURIComponent(user.id) + "&select=balance", {
         headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + SUPABASE_SERVICE_ROLE_KEY }
       });
-      if (!walletRes.ok) throw new Error("Falha ao consultar carteira.");
+      if (!walletRes.ok) { const detail = await walletRes.text(); console.error("WALLET_QUERY_FAILED", walletRes.status, detail.slice(0, 500)); throw new Error("Falha ao consultar carteira: HTTP " + walletRes.status); }
       const rows = await walletRes.json();
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       return res.end(JSON.stringify({ balance: Number(rows[0]?.balance || 0) }));
     } catch (error) {
+      console.error("WALLET_API_ERROR", error && error.message ? error.message : "unknown");
       res.writeHead(500, { "content-type": "application/json" });
       return res.end(JSON.stringify({ error: "Erro ao consultar saldo." }));
     }
