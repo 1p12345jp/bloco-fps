@@ -27,6 +27,22 @@ main{padding:12px}
   <p>Sobreviva às ondas de bots e escolha suas armas.</p>
 </header>
 <main>
+  <section id="authPanel" style="max-width:420px;margin:24px auto;padding:26px 20px;background:#111d30;border:1px solid #31547e;border-radius:18px">
+    <h2 style="margin:0 0 8px;color:#fff">🔐 Conta BLOCO FPS</h2>
+    <p style="color:#a9bad4;margin:0 0 18px">Entre ou crie sua conta para jogar.</p>
+    <div style="display:grid;gap:10px">
+      <input id="authNick" maxlength="18" autocomplete="username" placeholder="Nick" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
+      <input id="authPass" type="password" maxlength="64" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
+      <button id="loginBtn" style="padding:13px;border:0;border-radius:10px;background:#168bff;color:white;font-size:16px;font-weight:700;cursor:pointer">Entrar</button>
+      <button id="registerBtn" style="padding:13px;border:1px solid #22d3ee;border-radius:10px;background:#123047;color:#eafaff;font-size:16px;font-weight:700;cursor:pointer">Criar conta</button>
+    </div>
+    <p id="authNotice" style="color:#ffd27a;margin:14px 0 0;font-size:13px;min-height:20px"></p>
+    <p style="font-size:11px;color:#8194ad;margin:8px 0 0">Esta versão salva a conta somente neste navegador e dispositivo.</p>
+  </section>
+  <div id="accountBar" style="display:none;max-width:560px;margin:8px auto;padding:10px 14px;background:#101a2b;border:1px solid #28466c;border-radius:10px;display:none;align-items:center;justify-content:space-between;gap:12px">
+    <span style="color:#c6d6eb">Logado: <b id="accountNick"></b></span>
+    <button id="logoutBtn" style="padding:8px 13px;border:1px solid #ff7777;border-radius:8px;background:#351b25;color:#fff;font-weight:700;cursor:pointer">Sair da conta</button>
+  </div>
   <section id="menu" style="max-width:560px;margin:24px auto;padding:28px 20px;background:linear-gradient(145deg,#172944,#101827);border:1px solid #31547e;border-radius:18px;box-shadow:0 18px 55px #0009">
     <div style="font-size:54px;margin-bottom:8px">🎯</div>
     <h2 style="font-size:30px;margin:0 0 8px;color:#fff">BLOCO FPS</h2>
@@ -979,6 +995,56 @@ function fps(box,onlineMode=false){
   }
   return()=>{run=false;cleanup()};
 }
+
+const ACCOUNT_KEY="blocoFPSAccountsV1";
+const CURRENT_KEY="blocoFPSCurrentUser";
+function authNotice(message,color="#ffd27a"){ $("authNotice").textContent=message;$("authNotice").style.color=color; }
+function readAccounts(){try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"{}")}catch{return {}}}
+async function passwordHash(value){
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+}
+function showLoggedIn(nick){
+  $("authPanel").style.display="none";
+  $("accountBar").style.display="flex";
+  $("accountNick").textContent=nick;
+  $("menu").style.display="block";
+}
+function showLoggedOut(){
+  $("authPanel").style.display="block";
+  $("accountBar").style.display="none";
+  $("menu").style.display="none";
+  $("multiMenu").style.display="none";
+  $("gameArea").style.display="none";
+  if(gameCleanup){gameCleanup();gameCleanup=null;}
+  if(netSocket){try{netSocket.send(JSON.stringify({type:"leave_room"}));netSocket.close();}catch{}netSocket=null;}
+  netRoom=null;
+  $("box").innerHTML="";
+}
+async function authenticate(create){
+  const nick=$("authNick").value.trim();
+  const pass=$("authPass").value;
+  if(!/^[A-Za-z0-9_]{3,18}$/.test(nick)){authNotice("Use um nick de 3 a 18 caracteres: letras, números ou _.","#ff8b8b");return;}
+  if(pass.length<6){authNotice("A senha precisa ter pelo menos 6 caracteres.","#ff8b8b");return;}
+  const accounts=readAccounts(),key=nick.toLowerCase();
+  if(create&&accounts[key]){authNotice("Esse nick já está cadastrado.","#ff8b8b");return;}
+  if(!create&&!accounts[key]){authNotice("Conta não encontrada. Crie uma conta primeiro.","#ff8b8b");return;}
+  const hash=await passwordHash(pass);
+  if(create)accounts[key]={nick,hash};
+  else if(accounts[key].hash!==hash){authNotice("Senha incorreta.","#ff8b8b");return;}
+  localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));
+  localStorage.setItem(CURRENT_KEY,nick);
+  $("authPass").value="";
+  authNotice("");
+  showLoggedIn(nick);
+}
+$("loginBtn").addEventListener("click",()=>authenticate(false));
+$("registerBtn").addEventListener("click",()=>authenticate(true));
+$("authPass").addEventListener("keydown",e=>{if(e.key==="Enter")authenticate(false)});
+$("logoutBtn").addEventListener("click",showLoggedOut);
+const savedNick=localStorage.getItem(CURRENT_KEY);
+if(savedNick&&readAccounts()[savedNick.toLowerCase()])showLoggedIn(savedNick);
+else showLoggedOut();
 
 let gameCleanup=null;
 let netSocket=null, netRoom=null, netMode=null, netConnecting=false, netPlayerId=null, remotePlayerFactory=null;
