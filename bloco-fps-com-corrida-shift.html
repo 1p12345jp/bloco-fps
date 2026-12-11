@@ -85,7 +85,7 @@ $("multiBtn").addEventListener("click",()=>{
 });
 function fps(box,onlineMode=false){
   box.innerHTML='<div id=fgame style=position:relative;display:inline-block>'
-  +'<div id=fhud style="position:absolute;top:12px;left:12px;z-index:1100;color:#fff;font-weight:700;text-align:left;pointer-events:none;background:rgba(0,0,0,.65);padding:8px 10px;border:1px solid rgba(255,255,255,.25);border-radius:8px;text-shadow:0 1px 3px #000">'+(onlineMode?'<span style="color:#ff3030;font-size:19px">♥</span> Vida: <span id=fhp>100</span><span style="display:none"><span id=fkl>0</span><span id=fwv>1</span><span id=fbt>0</span></span>':'Vida: <span id=fhp>100</span><br>Abates: <span id=fkl>0</span><br>Onda: <span id=fwv>1</span> · Bots: <span id=fbt>0</span>')+'</div>'
+  +'<div id=fhud style="position:absolute;top:12px;left:12px;z-index:1100;color:#fff;font-weight:700;text-align:left;pointer-events:none;background:rgba(0,0,0,.65);padding:8px 10px;border:1px solid rgba(255,255,255,.25);border-radius:8px;text-shadow:0 1px 3px #000">'+(onlineMode?'<span style="color:#ff3030;font-size:19px">♥</span> Vida: <span id=fhp>100</span><br>💰 $<span id=fcash>0</span><span style="display:none"><span id=fkl>0</span><span id=fwv>1</span><span id=fbt>0</span></span>':'Vida: <span id=fhp>100</span><br>Abates: <span id=fkl>0</span><br>Onda: <span id=fwv>1</span> · Bots: <span id=fbt>0</span>')+'</div>'
   +'<div id=faim style="position:absolute;left:50%;top:50%;z-index:30;color:#fff;transform:translate(-50%,-50%);pointer-events:none;font-size:28px;font-weight:900;text-shadow:0 1px 3px #000,0 0 5px #000">+</div>'
   +'<div id=fhm style=position:absolute;left:50%;top:50%;color:#ff5c7c;transform:translate(-50%,-50%);pointer-events:none;font-size:34px;font-weight:900;display:none>×</div>'
   +'<div id=fdm style=position:absolute;inset:0;background:rgba(255,0,0,.25);pointer-events:none;display:none></div>'
@@ -795,7 +795,7 @@ function fps(box,onlineMode=false){
       bots.push({m:g,ms:[skin,tor,leg,shirt,face],arms,legs,ph:Math.random()*6,x,z,hp:Math.min(5+wave,200),cd:60+Math.random()*60,s:Math.random()<.5?1:-1,fl:0});
     };
     const startWave=()=>{
-      wave++;const mi=Math.floor((wave-1)/3)%MAPS.length;
+      wave++;if(!onlineMode)addCash(100);const mi=Math.floor((wave-1)/3)%MAPS.length;
       if(mi!==curMap){curMap=mi;loadMap(mi);me.x=0;me.z=25;gr.forEach(g=>sc.remove(g.m));gr=[]}
       const n=Math.min(2+wave,10);for(let i=0;i<n;i++)mkBot();
       $('fwv').textContent=wave;grace=150;toast('Onda '+wave+' · '+MAPS[mi].n);
@@ -805,7 +805,7 @@ function fps(box,onlineMode=false){
       trs.forEach(t=>sc.remove(t.m));trs=[];fxs.forEach(f=>sc.remove(f.m));fxs=[];
       me={x:0,z:25,y:0,vy:0,hp:100};kills=0;over=false;deathReadyAt=0;msg.dataset.deathState="";wave=0;next=0;curMap=-1;slideTimer=0;slideVX=0;slideVZ=0;
       ammo=WP.map(w=>({m:w.mag||0,r:w.res||0}));
-      $('fhp').textContent=100;$('fkl').textContent=0;
+      $('fhp').textContent=100;$('fkl').textContent=0;refreshCash();
       setWeapon(1);if(onlineMode){loadMap(0);curMap=0;me.x=0;me.z=25;bots.forEach(b=>sc.remove(b.m));bots=[];$('fwv').textContent='—';$('fbt').textContent='0';if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN){netSocket.send(JSON.stringify({type:'game_event',event:'state',data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:false,alive:true}}));netSendAt=performance.now();}}else startWave();upd();
     };
 
@@ -1010,6 +1010,11 @@ let netSocket=null, netRoom=null, netMode=null, netConnecting=false, netPlayerId
 let remotePlayerRemover=null, onlineDamageHandler=null;
 const ACCOUNT_KEY="blocoFPSAccountsV1";
 const CURRENT_KEY="blocoFPSCurrentUser";
+const CASH_KEY="blocoFPSMoney";
+function getCash(){return Math.max(0,Number(localStorage.getItem(CASH_KEY)||0)||0);}
+function refreshCash(){const el=$("fcash");if(el)el.textContent=getCash().toLocaleString("pt-BR");}
+function addCash(amount){const value=getCash()+amount;localStorage.setItem(CASH_KEY,String(value));refreshCash();const el=$("ftoast");if(el){el.textContent="+"+amount+" moedas";el.style.color="#ffd700";setTimeout(()=>{if(el.textContent==="+"+amount+" moedas")el.textContent="";},1300);}}
+refreshCash();
 function authNotice(message,color="#ffd27a"){ $("authNotice").textContent=message;$("authNotice").style.color=color; }
 function readAccounts(){try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"{}")}catch{return {}}}
 async function passwordHash(value){
@@ -1111,7 +1116,7 @@ function connectRoom(action, code=""){
       const d=msg.data||{};if(![d.x,d.y,d.z,d.yaw].every(Number.isFinite))return;
       const player=netRoom.players.find(p=>p.id===msg.playerId);
       const remote=remotePlayerFactory?remotePlayerFactory(msg.playerId,player?.name||"Jogador"):null;
-      if(remote){remote.group.visible=d.alive!==false;remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;remote.reloading=!!d.reloading;if(Number.isInteger(d.wi)&&d.wi>=0&&d.wi<5&&remote.weaponIndex!==d.wi){remote.weaponIndex=d.wi;remote.setWeapon(d.wi);}}
+      if(remote){if(remote.lastAlive!==false&&d.alive===false)addCash(50);remote.lastAlive=d.alive!==false;remote.group.visible=d.alive!==false;remote.x=d.x;remote.y=d.y;remote.z=d.z;remote.yaw=d.yaw;remote.reloading=!!d.reloading;if(Number.isInteger(d.wi)&&d.wi>=0&&d.wi<5&&remote.weaponIndex!==d.wi){remote.weaponIndex=d.wi;remote.setWeapon(d.wi);}}
     }else if(msg.type==="player_joined"&&netRoom){
       netRoom.players.push(msg.player);
       $("onlineInfo").textContent=(netRoom.private?"Sala privada":"Partida pública")+" · Código: "+netRoom.code+" · Jogadores: "+netRoom.players.length;
