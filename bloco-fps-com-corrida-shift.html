@@ -630,9 +630,22 @@ function fps(box,onlineMode=false){
     remotePlayerRemover=id=>{const p=remotePlayers.get(id);if(p){sc.remove(p.group);remotePlayers.delete(id)}};
     const damage=n=>{me.hp-=n;dm=6;$('fhp').textContent=Math.max(0,me.hp)};
     onlineDamageHandler=n=>{if(!onlineMode||over)return;me.hp=Math.max(0,me.hp-n);dm=8;$('fhp').textContent=me.hp;if(me.hp<=0){over=true;deathReadyAt=performance.now()+5000;if(netRoom&&netSocket&&netSocket.readyState===WebSocket.OPEN)netSocket.send(JSON.stringify({type:'game_event',event:'state',data:{x:me.x,y:me.y,z:me.z,yaw,pitch,wi,reloading:false,alive:false}}));upd()}};
+    const showDamage=(pos,n,head)=>{
+      const p=pos.clone().project(cam),el=document.createElement('div');
+      el.textContent=String(n);el.style.cssText='position:absolute;left:'+((p.x*.5+.5)*100)+'%;top:'+((-p.y*.5+.5)*100)+'%;transform:translate(-50%,-50%);font:bold 22px Arial,sans-serif;color:'+(head?'#ff3030':'#fff')+';text-shadow:0 2px 4px #000,0 0 3px #000;pointer-events:none;z-index:1200;white-space:nowrap;transition:transform .65s ease-out,opacity .65s ease-out';
+      $('fgame').appendChild(el);requestAnimationFrame(()=>{el.style.transform='translate(-50%,-125%)';el.style.opacity='0'});setTimeout(()=>el.remove(),700);
+    };
+    const hitDamage=(obj,point,full)=>{
+      let top=obj;while(top.parent&&top.parent!==sc)top=top.parent;
+      const isHead=!!obj.userData.head;
+      const local=top.worldToLocal(point.clone());
+      const zone=isHead||local.y>1.62?'head':local.y<.72?'leg':'body';
+      const amount=zone==='head'?full:zone==='leg'?Math.max(1,Math.round(full/3)):Math.max(1,Math.round(full*2/3));
+      showDamage(point,amount,zone==='head');return amount;
+    };
     const hurt=(obj,d)=>{
       let o=obj;while(o.parent&&o.parent!==sc)o=o.parent;
-      const b=bots.find(q=>q.m===o);if(b){b.hp-=(obj.userData.head?d*2:d);b.fl=4;hm=6}
+      const b=bots.find(q=>q.m===o);if(b){b.hp-=d;b.fl=4;hm=6}
     };
     const trG=new T.BoxGeometry(.035,.035,1);
     const tracer=(a,b,col)=>{
