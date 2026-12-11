@@ -266,27 +266,32 @@ function fps(box,onlineMode=false){
         k.position.set(.19,-.13,-.17);k.rotation.set(.12,0,.2);
         g.add(k);
       }else if(i===1){
-        // Pistola de jogo estilo Desert Eagle: silhueta grande e angular, acabamento metálico.
-        // Peça cenográfica não funcional, criada apenas para o visual em primeira pessoa.
-        const steelD=new T.MeshStandardMaterial({color:0x303844,roughness:.62,metalness:.28}),steelL=new T.MeshStandardMaterial({color:0x8995a4,roughness:.58,metalness:.22}),gripD=new T.MeshStandardMaterial({color:0x171b22,roughness:.9,metalness:.02});
-        rounded(.205,.145,.39,0,.035,-.12,steelD,.025);
-        rounded(.19,.075,.34,0,.118,-.14,steelL,.012);
-        rounded(.17,.025,.29,0,.16,-.14,steelD,.006);
-        rounded(.145,.16,.17,0,-.105,.105,gripD,.025);
-        rounded(.13,.025,.145,0,-.19,.105,steelD,.009);
-        for(let n=0;n<5;n++)rounded(.135,.009,.018,0,-.17+n*.027,.105,steelL,.003);
-        rounded(.075,.12,.12,0,-.105,.015,steelD,.012);
-        add(new T.TorusGeometry(.065,.009,8,20,Math.PI),matc(0x9aa6b5,.3,.8),0,-.075,-.005,0,0,Math.PI);
-        rounded(.13,.025,.09,0,.055,-.39,steelL,.008);
-        rounded(.16,.035,.055,0,.045,-.405,steelD,.008);
-        rounded(.035,.075,.035,0,.09,-.32,steelL,.006);
-        rounded(.045,.018,.09,0,.145,-.13,accent,.005);
-        glow(.025,.008,.045,0,.157,-.13);
-        for(const x of [-.088,.088]){
-          sphere(.009,x,.055,-.18,0xc6d0dc,[1,.6,1]);
-          rounded(.008,.012,.22,x,.085,-.14,0x202630,.002);
+        // Glock estilizada para o visual do jogo: acabamento preto fosco e formas compactas.
+        // Modelo cenográfico, sem detalhes funcionais.
+        const slide=new T.MeshStandardMaterial({color:0x252b33,roughness:.72,metalness:.18});
+        const frame=new T.MeshStandardMaterial({color:0x11151b,roughness:.94,metalness:.02});
+        const edge=new T.MeshStandardMaterial({color:0x424b56,roughness:.66,metalness:.22});
+        const grip=new T.MeshStandardMaterial({color:0x090c11,roughness:1,metalness:0});
+        // Parte superior reta e escura.
+        rounded(.19,.115,.43,0,.085,-.105,slide,.018);
+        rounded(.17,.025,.34,0,.151,-.12,edge,.006);
+        // Corpo em polímero e empunhadura inclinada.
+        rounded(.17,.105,.29,0,-.015,-.085,frame,.018);
+        rounded(.145,.19,.17,0,-.115,.105,grip,.018);
+        rounded(.15,.025,.15,0,-.205,.105,frame,.008);
+        // Ranhuras discretas na empunhadura.
+        for(let n=0;n<6;n++)rounded(.151,.008,.012,0,-.18+n*.024,.105,edge,.003);
+        // Guarda-mato simples e detalhes externos.
+        add(new T.TorusGeometry(.052,.008,8,20,Math.PI),edge,0,-.075,-.015,0,0,Math.PI);
+        rounded(.035,.07,.035,0,.01,-.31,edge,.005);
+        rounded(.13,.018,.055,0,.055,-.34,slide,.005);
+        // Pequenos detalhes visuais no topo.
+        rounded(.035,.012,.045,0,.154,-.03,frame,.003);
+        rounded(.035,.012,.045,0,.154,-.23,frame,.003);
+        for(const x of [-.086,.086]){
+          rounded(.009,.012,.20,x,.09,-.12,0x151a20,.002);
+          sphere(.008,x,.055,-.19,0x68727e,[1,.7,1]);
         }
-        sphere(.012,.075,.055,-.12,light,[1,.7,1]);
       }else if(i===2){
         // AK detalhada do arquivo enviado: madeira, receptor, carregador curvo e cano.
         const wood=matc(0xa5592a,.7,.05),woodHi=matc(0xc77a3a,.65,.05),woodDk=matc(0x7a3f1c,.8,.04);
