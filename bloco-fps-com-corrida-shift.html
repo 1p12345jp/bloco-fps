@@ -58,7 +58,6 @@ main{padding:12px}
     <h2 style="margin:0 0 8px;color:#fff">🌐 Multiplayer</h2>
     <p style="color:#a9bad4;margin:0 0 20px">Escolha como deseja jogar online.</p>
     <div style="display:grid;gap:12px">
-      <input id="playerName" maxlength="18" placeholder="Seu nome (opcional)" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
       <button id="publicBtn" style="padding:14px;border:0;border-radius:10px;background:#168bff;color:white;font-size:16px;font-weight:700;cursor:pointer">Partida pública</button>
       <label for="privateMode" style="text-align:left;color:#c6d6eb;font-size:14px">Modo da partida privada</label>
       <select id="privateMode" style="padding:13px;border-radius:9px;border:1px solid #426080;background:#0b1424;color:white;font-size:16px">
@@ -1084,7 +1083,7 @@ function connectRoom(action, code=""){
     if(netConnecting){netConnecting=false;netStatus("O servidor demorou para responder. Tente novamente.", "#ff8b8b");socket.close();}
   },65000);
   socket.addEventListener("open",()=>{
-    const name=$("playerName").value.trim()||"Jogador";
+    const name=localStorage.getItem(CURRENT_KEY)||"Jogador";
     socket.send(JSON.stringify({type:"set_name",name}));
     socket.send(JSON.stringify(action==="public"?{type:"find_public"}:action==="create"?{type:"create_room",mode:$("privateMode").value}:{type:"join_room",code}));
   });
