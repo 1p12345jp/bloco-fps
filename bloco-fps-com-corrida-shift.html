@@ -168,7 +168,7 @@ function fps(box,onlineMode=false){
     let boxes=[],wm=[];
     const MAPS=[
       {n:'Campo',fl:0x0e5a1c,sky:0x3fb4ff,bx:[[-10,-8,6,1.8,2,0x101a36],[10,-8,2,2.2,6,0x21143f],[0,0,4,1.6,4,0x171d43]]},
-      {n:'Deserto',fl:0xf0b43c,sky:0xffc15e,bx:[[-8,-5,3,5,3,0xc08a4a],[8,-5,3,5,3,0xc08a4a],[0,-14,10,2,2,0xa8753a],[-18,5,2,4,10,0xa8753a],[18,5,2,4,10,0xa8753a],[0,5,3,3,3,0xc08a4a],[-6,15,4,2,2,0xa8753a],[6,15,4,2,2,0xa8753a]]},
+      {n:'Deserto',fl:0xf0b43c,sky:0xffc15e,bx:[[-8,-5,3,5,3,0xc08a4a],[8,-5,3,5,3,0xc08a4a],[-18,5,2,4,10,0xa8753a],[18,5,2,4,10,0xa8753a],[0,5,3,3,3,0xc08a4a],[-6,15,4,2,2,0xa8753a],[6,15,4,2,2,0xa8753a]]},
       {n:'Noite',fl:0x2a2f6e,sky:0x080a2e,bx:[[-14,-10,4,4,4,0x7c5cff],[14,-10,4,4,4,0x22d3ee],[0,-4,12,1.5,2,0xff5c7c],[-8,8,2,4,8,0x7c5cff],[8,8,2,4,8,0x22d3ee],[0,-20,6,3,3,0xff5c7c],[-22,0,3,4,3,0x7c5cff],[22,0,3,4,3,0x22d3ee]]}
     ];
     const addBox=(x,z,w,h,d,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:col,roughness:.96,metalness:0}));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);boxes.push({x,z,w,d});wm.push(m)};
@@ -180,6 +180,40 @@ function fps(box,onlineMode=false){
       addBox(0,-30,61,4,1,0x666b7a);addBox(0,30,61,4,1,0x666b7a);addBox(-30,0,1,4,61,0x666b7a);addBox(30,0,1,4,61,0x666b7a);
       if(i!==0){
         mp.bx.forEach(a=>addBox(a[0],a[1],a[2],a[3],a[4],a[5]));
+      }
+      if(i===1){
+        // Pirâmide egípcia de pedra, com entrada aberta e interior acessível.
+        const stone=new T.MeshStandardMaterial({color:0xc8a66e,roughness:1,side:T.DoubleSide});
+        const stoneAlt=new T.MeshStandardMaterial({color:0xb99560,roughness:1,side:T.DoubleSide});
+        const addTri=(a,b,c,material)=>{
+          const g=new T.BufferGeometry();
+          g.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c],3));
+          g.computeVertexNormals();
+          const m=new T.Mesh(g,material);m.castShadow=true;m.receiveShadow=true;sc.add(m);wm.push(m);
+        };
+        const L=[-7,0,-10],R=[7,0,-10],LB=[-7,0,-24],RB=[7,0,-24],P=[0,9,-17];
+        const doorL=[-1.8,3.6,-12.8],doorR=[1.8,3.6,-12.8];
+        // Frente dividida em três partes para deixar a porta realmente aberta.
+        addTri(L,P,doorL,stoneAlt);addTri(P,R,doorR,stone);addTri(P,doorL,doorR,stoneAlt);
+        addTri(LB,LB,P,stone); // face posterior é completada abaixo.
+        addTri(LB,RB,P,stoneAlt);
+        addTri(LB,L,P,stone);
+        addTri(R,RB,P,stoneAlt);
+        // Moldura de pedra ao redor da entrada.
+        const frameMat=new T.MeshStandardMaterial({color:0x8d633d,roughness:1});
+        const frame=(w,h,d,x,y,z)=>{
+          const m=new T.Mesh(new T.BoxGeometry(w,h,d),frameMat);
+          m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);wm.push(m);
+        };
+        frame(.42,3.7,.55,-2.05,1.85,-10.05);
+        frame(.42,3.7,.55,2.05,1.85,-10.05);
+        frame(4.5,.48,.65,0,3.75,-11.45);
+        // Colisão das paredes, preservando o vão central da porta.
+        boxes.push(
+          {x:-7,z:-17,w:1.1,d:14},{x:7,z:-17,w:1.1,d:14},
+          {x:0,z:-24,w:14,d:1.1},
+          {x:-4.45,z:-10,w:5.1,d:1.1},{x:4.45,z:-10,w:5.1,d:1.1}
+        );
       }
       if(i===0){
         // Campo natural: árvores e troncos caídos no lugar das paredes e rampas.
