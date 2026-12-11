@@ -268,7 +268,7 @@ function fps(box,onlineMode=false){
       }else if(i===1){
         // Pistola de jogo estilo Desert Eagle: silhueta grande e angular, acabamento metálico.
         // Peça cenográfica não funcional, criada apenas para o visual em primeira pessoa.
-        const steelD=matc(0x303844,.3,.82),steelL=matc(0x8995a4,.26,.88),gripD=matc(0x171b22,.78,.12);
+        const steelD=new T.MeshStandardMaterial({color:0x303844,roughness:.62,metalness:.28}),steelL=new T.MeshStandardMaterial({color:0x8995a4,roughness:.58,metalness:.22}),gripD=new T.MeshStandardMaterial({color:0x171b22,roughness:.9,metalness:.02});
         rounded(.205,.145,.39,0,.035,-.12,steelD,.025);
         rounded(.19,.075,.34,0,.118,-.14,steelL,.012);
         rounded(.17,.025,.29,0,.16,-.14,steelD,.006);
