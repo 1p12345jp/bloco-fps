@@ -104,7 +104,7 @@ function fps(box,onlineMode=false){
     ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));ren.setSize(W,H);
     ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
     if('outputEncoding' in ren)ren.outputEncoding=T.sRGBEncoding;
-    ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;
+    ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.22;
     const dom=ren.domElement;dom.style.cssText='max-width:100%;height:auto;border-radius:10px;display:block';
     $('fwrap').appendChild(dom);
     // Mantém a interface acima do canvas, inclusive em tela cheia.
@@ -128,12 +128,12 @@ function fps(box,onlineMode=false){
     const cam=new T.PerspectiveCamera(75,W/H,.1,100);cam.rotation.order='YXZ';sc.add(cam);
     const resizeGame=()=>{const full=document.fullscreenElement===$('fgame');const w=full?window.innerWidth:W;const h=full?window.innerHeight:H;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};
     document.addEventListener('fullscreenchange',resizeGame);window.addEventListener('resize',resizeGame);
-    sc.add(new T.HemisphereLight(0xdceeff,0x526044,1.25));
-    sc.add(new T.AmbientLight(0xffffff,.22));
+    sc.add(new T.HemisphereLight(0xe8f5ff,0x526044,1.42));
+    sc.add(new T.AmbientLight(0xffffff,.32));
     const sun=new T.DirectionalLight(0xfff1d6,1.15);sun.position.set(-12,24,10);sun.castShadow=true;
     sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=.5;sun.shadow.camera.far=80;sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;sc.add(sun);
     const fillLight=new T.DirectionalLight(0x9ecbff,.28);fillLight.position.set(12,8,-14);sc.add(fillLight);
-    const fl=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshLambertMaterial({color:0x102b18}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+    const fl=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshLambertMaterial({color:0x18b82d}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
     const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.78,metalness:.04});
     const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.wrapS=t.wrapT=T.RepeatWrapping;return t};
     const crate=(x,w,h,col)=>{
@@ -154,9 +154,9 @@ function fps(box,onlineMode=false){
       const t=b.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(Math.max(w,d)/2)),Math.max(1,Math.round(h/2)));
       return new T.MeshStandardMaterial({map:t,roughness:.88,metalness:.02});
     };
-    const FC=['#0e5a1c','#f0b43c','#2a2f6e'];
+    const FC=['#18b82d','#ffbd24','#2a2f6e'];
     const mkFloor=i=>tex(64,64,(x,w,h)=>{
-      x.fillStyle=i===0?'#0e5a1c':FC[i];x.fillRect(0,0,w,h);
+      x.fillStyle=i===0?'#18b82d':FC[i];x.fillRect(0,0,w,h);
       if(i!==0){
         for(let k=0;k<400;k++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.14)':'rgba(255,255,255,.12)';x.fillRect(Math.random()*w|0,Math.random()*h|0,2,2)}
         if(i===1){x.strokeStyle='rgba(120,90,40,.25)';x.beginPath();for(let y=8;y<h;y+=16){x.moveTo(0,y);x.quadraticCurveTo(w/2,y+5,w,y)}x.stroke()}
@@ -167,15 +167,15 @@ function fps(box,onlineMode=false){
     const vestTex=tex(32,32,(x,w,h)=>{x.fillStyle='#d9455f';x.fillRect(0,0,w,h);x.fillStyle='#8f2a3d';x.fillRect(14,0,4,h);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(2,6,10,8);x.fillRect(20,6,10,8);x.fillStyle='#2b2b33';x.fillRect(0,24,w,5);x.fillStyle='#e8c95a';x.fillRect(14,24,4,5)});
     let boxes=[],wm=[];
     const MAPS=[
-      {n:'Campo',fl:0x0e5a1c,sky:0x3fb4ff,bx:[[-10,-8,6,1.8,2,0x101a36],[10,-8,2,2.2,6,0x21143f],[0,0,4,1.6,4,0x171d43]]},
-      {n:'Deserto',fl:0xf0b43c,sky:0xffc15e,bx:[[-8,-5,3,5,3,0xc08a4a],[8,-5,3,5,3,0xc08a4a],[-18,5,2,4,10,0xa8753a],[18,5,2,4,10,0xa8753a],[0,5,3,3,3,0xc08a4a],[-6,15,4,2,2,0xa8753a],[6,15,4,2,2,0xa8753a]]},
+      {n:'Campo',fl:0x18b82d,sky:0x20aaff,bx:[[-10,-8,6,1.8,2,0x101a36],[10,-8,2,2.2,6,0x21143f],[0,0,4,1.6,4,0x171d43]]},
+      {n:'Deserto',fl:0xffbd24,sky:0xffa12b,bx:[[-8,-5,3,5,3,0xc08a4a],[8,-5,3,5,3,0xc08a4a],[-18,5,2,4,10,0xa8753a],[18,5,2,4,10,0xa8753a],[0,5,3,3,3,0xc08a4a],[-6,15,4,2,2,0xa8753a],[6,15,4,2,2,0xa8753a]]},
       {n:'Noite',fl:0x2a2f6e,sky:0x080a2e,bx:[[-14,-10,4,4,4,0x7c5cff],[14,-10,4,4,4,0x22d3ee],[0,-4,12,1.5,2,0xff5c7c],[-8,8,2,4,8,0x7c5cff],[8,8,2,4,8,0x22d3ee],[0,-20,6,3,3,0xff5c7c],[-22,0,3,4,3,0x7c5cff],[22,0,3,4,3,0x22d3ee]]}
     ];
     const addBox=(x,z,w,h,d,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:col,roughness:.96,metalness:0}));m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);boxes.push({x,z,w,d});wm.push(m)};
     const loadMap=i=>{
       wm.forEach(m=>{sc.remove(m);m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()});boxes=[];wm=[];
       const mp=MAPS[i];if(fl.material.map)fl.material.map.dispose();const ft=mkFloor(i);ft.repeat.set(15,15);fl.material.map=ft;fl.material.color.setHex(0xffffff);fl.material.needsUpdate=true;sc.background.setHex(mp.sky);sc.fog.color.setHex(mp.sky);
-      sun.intensity=i===2?.48:1.15;fillLight.intensity=i===2?.12:.28;
+      sun.intensity=i===2?.48:(i===1?1.42:1.35);fillLight.intensity=i===2?.12:(i===1?.42:.38);sun.color.setHex(i===1?0xffe0a0:0xfff1d6);fillLight.color.setHex(i===1?0xffd28a:0x9ecbff);
       // Todas as arenas têm paredes de contorno; o Campo continua sem os obstáculos antigos.
       addBox(0,-30,61,4,1,0x666b7a);addBox(0,30,61,4,1,0x666b7a);addBox(-30,0,1,4,61,0x666b7a);addBox(30,0,1,4,61,0x666b7a);
       if(i!==0){
