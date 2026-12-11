@@ -14,11 +14,46 @@ function roomCapacity(mode) {
 const rooms = new Map();
 const waiting = new Set();
 
-const server = http.createServer((req, res) => {
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "";
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const ALLOWED_ORIGIN = "https://1p12345jp.github.io";
+
+const server = http.createServer(async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   if (req.url === "/health") {
     res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ ok: true, service: "bloco-fps-multiplayer", rooms: rooms.size }));
-    return;
+    return res.end(JSON.stringify({ ok: true, service: "bloco-fps-multiplayer", rooms: rooms.size }));
+  }
+  if (req.method === "GET" && req.url === "/api/wallet") {
+    try {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
+        res.writeHead(503, { "content-type": "application/json" });
+        return res.end(JSON.stringify({ error: "Carteira ainda não configurada no servidor." }));
+      }
+      const auth = req.headers.authorization || "";
+      const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+      if (!token) { res.writeHead(401, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: "Não autenticado." })); }
+      const verify = await fetch(SUPABASE_URL + "/auth/v1/user", {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token }
+      });
+      if (!verify.ok) { res.writeHead(401, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: "Sessão inválida." })); }
+      const user = await verify.json();
+      const walletRes = await fetch(SUPABASE_URL + "/rest/v1/wallets?user_id=eq." + encodeURIComponent(user.id) + "&select=balance", {
+        headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + SUPABASE_SERVICE_ROLE_KEY }
+      });
+      if (!walletRes.ok) throw new Error("Falha ao consultar carteira.");
+      const rows = await walletRes.json();
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify({ balance: Number(rows[0]?.balance || 0) }));
+    } catch (error) {
+      res.writeHead(500, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ error: "Erro ao consultar saldo." }));
+    }
   }
   res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
   res.end("BLOCO FPS multiplayer server is online.");
