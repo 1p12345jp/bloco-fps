@@ -38,14 +38,16 @@ const server = http.createServer(async (req, res) => {
       const auth = req.headers.authorization || "";
       const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
       if (!token) { res.writeHead(401, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: "Não autenticado." })); }
-      const verify = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      let verify;
+      try { verify = await fetch(SUPABASE_URL + "/auth/v1/user", {
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token }
-      });
+      }); } catch (error) { console.error("WALLET_AUTH_FETCH_FAILED", error); throw error; }
       if (!verify.ok) { res.writeHead(401, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: "Sessão inválida." })); }
       const user = await verify.json();
-      const walletRes = await fetch(SUPABASE_URL + "/rest/v1/wallets?user_id=eq." + encodeURIComponent(user.id) + "&select=balance", {
+      let walletRes;
+      try { walletRes = await fetch(SUPABASE_URL + "/rest/v1/wallets?user_id=eq." + encodeURIComponent(user.id) + "&select=balance", {
         headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + SUPABASE_SERVICE_ROLE_KEY }
-      });
+      }); } catch (error) { console.error("WALLET_DB_FETCH_FAILED", error); throw error; }
       if (!walletRes.ok) { const detail = await walletRes.text(); console.error("WALLET_QUERY_FAILED", walletRes.status, detail.slice(0, 500)); throw new Error("Falha ao consultar carteira: HTTP " + walletRes.status); }
       const rows = await walletRes.json();
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
