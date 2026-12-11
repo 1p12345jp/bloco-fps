@@ -1117,7 +1117,7 @@ function connectRoom(action, code=""){
     if(netConnecting){netConnecting=false;netStatus("O servidor demorou para responder. Tente novamente.", "#ff8b8b");socket.close();}
   },65000);
   socket.addEventListener("open",()=>{
-    const name=localStorage.getItem(CURRENT_KEY)||"Jogador";
+    const name=authSession?.user?.user_metadata?.username||authSession?.user?.email||"Jogador";
     socket.send(JSON.stringify({type:"set_name",name}));
     socket.send(JSON.stringify(action==="public"?{type:"find_public"}:action==="create"?{type:"create_room",mode:$("privateMode").value}:{type:"join_room",code}));
   });
