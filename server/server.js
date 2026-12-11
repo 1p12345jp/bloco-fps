@@ -14,8 +14,8 @@ function roomCapacity(mode) {
 const rooms = new Map();
 const waiting = new Set();
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "";
+const SUPABASE_URL = (process.env.SUPABASE_URL || "https://wiczgmicoxxnnnqmhbbx.supabase.co").replace(/\/$/, "");
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_2TOcTQFmX3jz775ndlLiMw_esmO2P-P";
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const ALLOWED_ORIGIN = "https://1p12345jp.github.io";
 
